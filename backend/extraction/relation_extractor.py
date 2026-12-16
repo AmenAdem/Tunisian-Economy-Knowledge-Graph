@@ -9,7 +9,7 @@ from typing import List, Optional
 from loguru import logger
 
 from backend.config import settings
-from backend.llm import OpenRouterClient, OllamaClient, BaseLLMClient
+from backend.llm import BaseLLMClient, get_llm
 from backend.ontology import (
     ENTITY_DESCRIPTIONS,
     RELATION_DESCRIPTIONS,
@@ -36,39 +36,16 @@ class RelationExtractor:
             self.llm_client = llm_client
             self.fallback_client = None
         else:
-            # Auto-select based on config
+            self.llm_client = get_llm()
+            self.fallback_client = None
+            # Keep local Ollama as a fallback for the (rate-limited) OpenRouter free tier
             if settings.llm_provider == "openrouter":
-                if not settings.openrouter_api_key:
-                    logger.warning("OpenRouter API key not set, falling back to Ollama")
-                    self.llm_client = OllamaClient(
-                        host=settings.ollama_host,
-                        model=settings.ollama_model
-                    )
-                    self.fallback_client = None
-                else:
-                    self.llm_client = OpenRouterClient(
-                        api_key=settings.openrouter_api_key,
-                        model=settings.openrouter_model,
-                        base_url=settings.openrouter_base_url,
-                        timeout=settings.openrouter_timeout,
-                        max_retries=settings.openrouter_max_retries,
-                    )
-                    # Set up Ollama as fallback
-                    try:
-                        self.fallback_client = OllamaClient(
-                            host=settings.ollama_host,
-                            model=settings.ollama_model
-                        )
-                        if not self.fallback_client.is_available():
-                            self.fallback_client = None
-                    except Exception:
-                        self.fallback_client = None
-            else:
-                self.llm_client = OllamaClient(
-                    host=settings.ollama_host,
-                    model=settings.ollama_model
-                )
-                self.fallback_client = None
+                try:
+                    fallback = get_llm("ollama")
+                    if fallback.is_available():
+                        self.fallback_client = fallback
+                except Exception:
+                    pass
 
         logger.info(
             f"Relation extractor initialized with {type(self.llm_client).__name__}"

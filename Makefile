@@ -1,4 +1,4 @@
-.PHONY: help build up down restart logs clean test
+.PHONY: help build up down restart logs clean test daily
 
 help:
 	@echo "Tunisian Economy Knowledge Graph - Docker Commands"
@@ -189,3 +189,26 @@ init:
 	cp .env.docker .env
 	@echo "✅ Created .env file"
 	@echo "Edit .env with your settings, then run: make up"
+
+daily:
+	scraper/.venv/bin/python scripts/daily.py
+
+# v2 pipeline checks (same commands as CI, see .github/workflows/ci.yml)
+V2_LINT = backend/ontology_v2.py backend/ingestion/ilboursa_loader.py backend/ingestion/articles_loader.py \
+	backend/extraction/gazetteer.py backend/extraction/article_extractor.py backend/llm \
+	scripts scraper/*.py scraper/tools/probe.py \
+	tests/test_ilboursa_loader.py tests/test_gazetteer.py tests/test_article_extractor.py \
+	tests/test_evaluate.py tests/test_llm.py tests/test_check_hidden_payload.py tests/test_daily.py
+
+.PHONY: test-v2 lint guard
+test-v2:
+	uv run --extra claude --extra ollama pytest -o addopts="" tests/test_ilboursa_loader.py tests/test_gazetteer.py \
+		tests/test_article_extractor.py tests/test_evaluate.py tests/test_llm.py tests/test_check_hidden_payload.py tests/test_daily.py
+	@test -x scraper/.venv/bin/python || { echo "scraper/.venv is missing: run 'cd scraper && uv sync --frozen --extra all'"; exit 1; }
+	for t in scraper/test_*.py; do scraper/.venv/bin/python $$t || exit 1; done
+
+lint:
+	uv run ruff check $(V2_LINT)
+
+guard:
+	python3 scripts/check_hidden_payload.py

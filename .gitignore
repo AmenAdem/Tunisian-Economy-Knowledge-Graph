@@ -77,6 +77,7 @@ backups/
 
 # Internal documentation (not for public repo)
 CLAUDE.md
+AGENTS.md
 *_SUMMARY.md
 *_STEPS.md
 *_DESIGN.md
@@ -91,4 +92,25 @@ NOTES.md
 
 # Claude Code / AI artifacts
 .claude/
+.codex/
+.agents/
 *.env
+
+# Scraper (Scrapling)
+scraper/.venv/
+scraper/data/
+scraper/crawl/
+.scrapling_cache/
+
+# graphify output
+graphify-out/
+
+# Gold-set article text: copyrighted, rebuilt locally (scripts/gold_sample.py --text)
+eval/gold_text.jsonl
+
+# Daily run manifests and logs
+data/runs/
+logs/daily/
+
+# uv
+.venv/

@@ -1,0 +1,13 @@
+[project]
+name = "tekg-scraper"
+version = "0.2.0"
+description = "Scrapling spiders for the Tunisian economy knowledge graph"
+requires-python = ">=3.12"
+dependencies = ["scrapling[fetchers]==0.4.15"]
+
+[project.optional-dependencies]
+# shell/ai/rag extras, for the `scrapling extract` CLI used by the scout and auditor agents
+all = ["scrapling[all]==0.4.15"]
+
+[tool.uv]
+package = false

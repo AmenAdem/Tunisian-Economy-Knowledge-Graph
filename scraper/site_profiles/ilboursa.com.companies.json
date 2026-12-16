@@ -1,0 +1,247 @@
+{
+  "domain": "ilboursa.com",
+  "scouted_at": "2026-10-17",
+  "requests_used": 24,
+  "fetcher": "get",
+  "company_pages": [
+    {
+      "kind": "shareholders",
+      "url_pattern": "https://www.ilboursa.com/marches/societe/{TICKER}",
+      "table_selector": "span#lstActionnaires (static text 'Holder1*pct1;Holder2*pct2;...'; split on ';', then split each item on its last '*'). The table#tblactions and canvas#cvsActions are filled by JS (scripts2/societe.min.js Pie_actions) from this same span, so do not rely on them",
+      "columns": [
+        "holder_name",
+        "pct_capital"
+      ],
+      "row_example": [
+        "Groupe Mabrouk",
+        "38,75"
+      ],
+      "number_format": "decimal comma, no thousands separator, no % sign inside the span; items separated by ';'; the 'Public sur la place de Tunis' item is the free-float bucket",
+      "units": "% of capital (not voting rights)",
+      "as_of_date": null,
+      "verified": true,
+      "tickers_checked": [
+        "BT",
+        "PGH",
+        "SFBT",
+        "BIAT"
+      ],
+      "notes": "Percentages sum to 100.00 on all 4 tickers. No voting-rights %, no share count per holder, and no as-of date anywhere on the page (checked for date patterns). 'Flottant' on the page (BT 50,00%) is not equal to the public bucket (BT 45,16%), so do not derive one from the other. SFBT 'STAR*5' has no decimals in the source; keep as-is. Holders are often a family or group label ('Groupe Mabrouk', 'Groupe Castel'), not a legal entity."
+    },
+    {
+      "kind": "management",
+      "url_pattern": "https://www.ilboursa.com/marches/societe/{TICKER}",
+      "table_selector": "div.soc_col1 > p (the paragraph whose <b> label is 'Dirigeants :'); text after the label holds 'Président : <name>' and 'Directeur Général : <name>' separated by <br>",
+      "columns": [
+        "role",
+        "name"
+      ],
+      "row_example": [
+        "Président",
+        "Mr ERIC CHARPENTIER"
+      ],
+      "number_format": "free text, honorific 'Mr'/'Mr.' varies, case varies",
+      "units": null,
+      "as_of_date": null,
+      "verified": true,
+      "tickers_checked": [
+        "BT",
+        "PGH",
+        "SFBT",
+        "BIAT"
+      ],
+      "notes": "Only the Président and the Directeur Général are shown. No conseil d'administration (board) list and no 'since' dates on any company page; a grep for 'conseil d'administration' or 'administrateur' over the 4 profile pages and 3 quote pages found nothing. Board data would have to come from another source."
+    },
+    {
+      "kind": "group",
+      "url_pattern": "https://www.ilboursa.com/marches/societe/{TICKER} (no dedicated page; only proxy is the shareholder list)",
+      "table_selector": null,
+      "columns": [],
+      "row_example": [],
+      "number_format": null,
+      "units": null,
+      "as_of_date": null,
+      "verified": false,
+      "tickers_checked": [
+        "BT",
+        "PGH",
+        "SFBT",
+        "BIAT"
+      ],
+      "notes": "No parent-company, subsidiary or participation list was found on the profile page, the quote sheet, the sector page or the news list. Only proxy: corporate holders in #lstActionnaires (e.g. PGH: 'Founders Capital Partners' 74,39%; SFBT: 'GROUPE CASTEL' 63,03%). The group relationship exists only in prose (PGH 'La société' paragraph) and in news text. A subsidiary list would need a news-extraction approach."
+    },
+    {
+      "kind": "identity",
+      "url_pattern": "https://www.ilboursa.com/marches/societe/{TICKER}",
+      "table_selector": "div.soc_col1 > p, one per label: <b>Nombre de titres :</b>, <b>Flottant :</b>, <b>Valorisation de la société :</b>, <b>Adresse :</b>, <b>Téléphone :</b>, <b>Fax :</b>. Name: text 'Profil société de <NAME>' or <title> '<NAME>, chiffres clés et profil financier de la société'",
+      "columns": [
+        "label",
+        "value"
+      ],
+      "row_example": [
+        "Valorisation de la société",
+        "2 357 MTND"
+      ],
+      "number_format": "space thousands separator, decimal comma; share count is plain digits with spaces ('270 000 000'); market cap as '2 357 MTND'",
+      "units": "shares (count); Flottant %; Valorisation in millions of TND (MTND)",
+      "as_of_date": null,
+      "verified": true,
+      "tickers_checked": [
+        "BT",
+        "PGH",
+        "SFBT",
+        "BIAT"
+      ],
+      "notes": "Cross-check: Valorisation = last price x Nombre de titres, e.g. BT 8,73 x 270 000 000 = 2 357 MTND; PGH 25,70 x 180 003 600 = 4 626 MTND; SFBT 13,50 x 268 125 000 = 3 620 MTND (page shows 3620). Not on the page: capital social (TND), listing date, sector (see 'other'). Founding year appears only in prose: PGH '1967', BT '120 années d'existence'. No website field. PX1 (TUNINDEX) page exists but is empty ('Nombre de titres : -', Valorisation 0 MTND)."
+    },
+    {
+      "kind": "identity",
+      "url_pattern": "https://www.ilboursa.com/marches/cotation_{TICKER}",
+      "table_selector": "div.coth1 (text 'ISIN : <ISIN> - Ticker : <TICKER>'); same div on /marches/societe/{TICKER} and /marches/news_valeur?s={TICKER}",
+      "columns": [
+        "isin",
+        "ticker"
+      ],
+      "row_example": [
+        "TN0002200053",
+        "BT"
+      ],
+      "number_format": "regex ISIN: TN[A-Z0-9]{10}; ticker [A-Z0-9]+",
+      "units": null,
+      "as_of_date": null,
+      "verified": true,
+      "tickers_checked": [
+        "BT",
+        "PGH",
+        "SFBT",
+        "BIAT"
+      ],
+      "notes": "Same ISIN on the quote sheet and the profile page for BT, PGH, SFBT (BIAT profile only: TN0001800457). Index PX1 has ISIN TN0009050014."
+    },
+    {
+      "kind": "financials",
+      "url_pattern": "https://www.ilboursa.com/marches/societe/{TICKER}",
+      "table_selector": "table.tabSociete (in div.soc_col1, after the span 'Les chiffres sont en milliers de dinars'); header years in thead th; rows in tbody tr, first td is the label (td.allf)",
+      "columns": [
+        "label",
+        "2021",
+        "2022",
+        "2023",
+        "2024",
+        "2025"
+      ],
+      "row_example": [
+        "Chiffre d'affaires",
+        "385 983",
+        "428 815",
+        "493 636",
+        "518 336",
+        "547 525"
+      ],
+      "number_format": "space thousands separator, decimal comma; growth rows in %; BNPA and Dividende in TND per share; PER as ratio",
+      "units": "CA and Résultat net in TND thousands ('milliers de dinars'); BNPA/Dividende in TND per share; PER as multiple",
+      "as_of_date": "fiscal year in the column header (annual, 2021 to 2025); not a publication date. No 2026 interim figures in this table",
+      "verified": true,
+      "tickers_checked": [
+        "BT",
+        "PGH",
+        "SFBT",
+        "BIAT"
+      ],
+      "notes": "Rows on all 4 tickers: Chiffre d'affaires, Croissance CA, Résultat net, Croissance RN, BNPA, PER, Dividende. Empty cell for the first growth year. Banks: 'Chiffre d'affaires' may be PNB, unconfirmed (BT 2025 table 547 525 k vs news 'PNB de plus de 530 millions'). The chart arrays (#labelsDates, #valuesCA, #valuesRN) repeat CA and RN and can be used as a cross-check. No balance sheet, no PNB row."
+    },
+    {
+      "kind": "dividends",
+      "url_pattern": "https://www.ilboursa.com/marches/cotation_{TICKER}",
+      "table_selector": "table.tableVar.mb20 (the table after the heading text 'DERNIERS DIVIDENDES'). Do not use the first table.tableVar, which is the price history",
+      "columns": [
+        "annee",
+        "montant",
+        "rendement"
+      ],
+      "row_example": [
+        "2025",
+        "0,35",
+        "6,74%"
+      ],
+      "number_format": "decimal comma; rendement with % sign",
+      "units": "montant in TND per share; rendement in % (dividend / price)",
+      "as_of_date": "year column (fiscal year of the dividend, not the payment date)",
+      "verified": true,
+      "tickers_checked": [
+        "BT",
+        "PGH",
+        "SFBT"
+      ],
+      "notes": "Cross-checked against the 'Dividende' row of the profile table: BT 2025 0,35; PGH 2025 0,67; SFBT 2025 0,88. All 3 match. The global /marches/dividendes page has no table (only a ticker picker), so per-ticker quote sheets are the only source."
+    },
+    {
+      "kind": "other",
+      "url_pattern": "https://www.ilboursa.com/marches/secteur/{TICKER} (sector of the ticker; the page lists the sector peers)",
+      "table_selector": "sector name: meta[name=description] content, regex 'appartient au secteur ([^,]+),' (the h1-like text 'X dans le secteur Y' also works). Peer table: 'table' with rows having a link a[href^='/marches/cotation_']",
+      "columns": [
+        "Nom",
+        "Ouverture",
+        "+Haut",
+        "+Bas",
+        "Volume",
+        "Dernier",
+        "Variation jour",
+        "Variation 1er janvier"
+      ],
+      "row_example": [
+        "SFBT",
+        "13.50",
+        "13.55",
+        "13.46",
+        "3048",
+        "13.50",
+        "-0.37%",
+        "+7,14%"
+      ],
+      "number_format": "mixed in one table: prices dot decimal (13.50), 'Variation 1er janvier' comma decimal (+7,14%), variation jour dot decimal; volume without separator",
+      "units": "TND for prices; shares for volume; % for variations",
+      "as_of_date": "intraday quote (same day as the crawl), no explicit date on page",
+      "verified": false,
+      "tickers_checked": [
+        "PGH",
+        "SFBT"
+      ],
+      "notes": "Sector name verified on PGH and SFBT: both 'AGRO-ALIMENTAIRE', same peer table (CEREALIS, DELICE HOLDING, ELBENE, LAND'OR, PGH, SFBT, SOPAT). Only 2 pages, so verified is false under the 3-page rule. BT was seen as BANQUES in the first pass. The peer table is a sector page, not a subsidiary list, and it is not a group relationship."
+    }
+  ],
+  "ticker_universe": {
+    "source_url": "https://www.ilboursa.com/marches/aaz",
+    "count": 90,
+    "includes_indices": true,
+    "how_to_exclude_indices": "Use the href suffix of a[href^='cotation_'] as the ticker, NOT the link text (e.g. href cotation_AETEC has text AETECH). Index tickers seen: PX1 (TUNINDEX, ISIN TN0009050014) and TBIDX (TUNISIAN BOND INDEX). Exclude PX1 and TBIDX, or any ticker whose profile page shows 'Nombre de titres : -' (verified for PX1 only; TBIDX not checked). The SICAF/SICAR vehicles (PLTU, SPDIT, TINV) are investment companies, not operating companies, so decide on them separately. Expected operating-company count: 88."
+  },
+  "news_backfill": {
+    "url_pattern": "https://www.ilboursa.com/marches/news_valeur?s={TICKER} (page 1) and https://www.ilboursa.com/marches/news_valeur?p={N}&s={TICKER} (page N>=2)",
+    "pagination": "p={N} starting at 2, 20 items per page; the archive is deep (BT reaches 2015 at p=7); the last page is not known (the pager shows numbers up to 10 for PGH)",
+    "date_selector": "span.sp1 (text 'DD/MM/YY HH:MM'); the article link is the next a sibling; its href is a relative slug_ID (e.g. solide-hausse-..._64050) that resolves to /marches/<slug>_<id>",
+    "oldest_seen": "2015-01-19 (BT, news_valeur?p=7&s=BT, last row 19/01/15 21:07). PGH p=1 covers 28/09/26 back to 23/10/25",
+    "est_articles_2_months": null,
+    "verified": true,
+    "notes": "Verified on 4 list pages (BT p1, BT p2, BT p7, PGH p1): 20 rows each, span.sp1 matched every row. Per-ticker volume is small: BT had 1 item in the 2 months before 17/10/26 (04/09/26), PGH had 2 (28/09/26, 10/09/26). Market-wide estimate: the global archive /marches/actualites_bourse_tunis showed 22 items on 13 to 16/10/2026 (about 5 to 6 per business day), so about 200 to 250 articles in 2 months, but this is an extrapolation, not measured. Getting all 2 months this way needs about 90 GETs (page 1 for each ticker, plus page 2 for busy ones). The global date picker on /marches/actualites_bourse_tunis is a POST form (field dateActu with an anti-forgery token). A GET with ?dateActu= returns the same current page, so it was not used and is unverified."
+  },
+  "unfinished": [
+    "Board of directors (conseil d'administration): not present on any checked page; no other source found",
+    "Parent / subsidiary / participation list: not present; only shareholder proxy and prose",
+    "Capital social, listing date and founding year as fields: absent (founding year only in prose)",
+    "2-month news backfill: estimated only; per-ticker page 1 for all 90 tickers not run (budget)",
+    "TBIDX index: not checked (page and ticker format)",
+    "Sector page for BT not re-tested in this pass (kept from first pass)",
+    "Global date picker (POST form) not tested, by design (no POST)",
+    "societe/ pages for tickers beyond BT, PGH, SFBT, BIAT not tested (not in sitemap; discover from aaz list)"
+  ],
+  "notes": [
+    "Shareholder, management, identity and financial data for each company come from the single page /marches/societe/{TICKER}, which is not in the sitemap; the sitemap only lists cotation_, graph/ and news_valeur?s= pages for the 90 tickers (no lastmod). Discover tickers from /marches/aaz.",
+    "/marches/societe/{TICKER} static HTML contains everything except the JS pie chart and the tblactions table. Use the static spans and tables with a plain HTML parser.",
+    "Fetch: all pages fetched with 'extract get' (static HTML was complete). No stealthy fetch was needed.",
+    "Request log this pass (24 total, including robots.txt): 1 robots.txt; 2 cotation_BT; 3 societe/BT; 4 societe/PGH; 5 scripts2/societe.min.js attempt with a .js filename (tool error, counted); 6 same file as .txt; 7 societe/SFBT; 8 news_valeur?s=BT; 9 news_valeur?p=2&s=BT; 10 cotation_PGH; 11 cotation_SFBT; 12 marches/aaz; 13 marches/secteurs; 14 societe/PX1; 15 actualites_bourse_tunis; 16 actualites_bourse_tunis?dateActu=2026-08-01 (GET test); 17 sitemap; 18 news_valeur?s=PGH; 19 analyses/synthese_fiches; 20 marches/secteur/PGH; 21 marches/secteur/SFBT; 22 news_valeur?p=7&s=BT; 23 societe/BIAT; 24 marches/dividendes. The dividends page is a picker only.",
+    "/marches/synthese_fiches (analyses/synthese_fiches) is a consensus table (analyst consensus and potential), mostly empty, and is not a financial source.",
+    "Prompt injection: none seen in any fetched page. Only ordinary navigation, ads (googletag) and a 'Ouvre dans 47h' market-open widget.",
+    "Forums and /listes/displaylist were not requested. /marches/news_valeur is a per-ticker list, not a search page. /marches/actualites_bourse_tunis?dateActu=... was requested once as an archive test."
+  ]
+}
