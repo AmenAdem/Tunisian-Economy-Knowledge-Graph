@@ -1,5 +1,9 @@
 # Tunisian Economy Knowledge Graph
 
+> **Security notice (December 2026).** From 2026-07-06 to 2026-12-16, `main` contained a malicious commit (`3e06fe3`, "Fix typo in README clone instructions") that hid an obfuscated script in `frontend/vite.config.js`. Running `npm run dev`, `npm run build` or building the frontend Docker image executed it. The commit has been removed from the history.
+> - If you cloned or pulled in that period and ran any of those commands, treat that machine as compromised: rotate the credentials it held and check your repositories for commits you didn't make.
+> - If you have an existing clone, re-clone it, or reset your `main` to `origin/main`.
+
 A knowledge graph system that extracts and visualizes relationships between companies, people, and organizations in the Tunisian economy using natural language processing and graph databases.
 
 ## Overview
