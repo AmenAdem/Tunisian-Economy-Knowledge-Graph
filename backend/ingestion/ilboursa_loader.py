@@ -222,6 +222,11 @@ def read(path: Path) -> list[dict]:
         return [json.loads(line) for line in f if line.strip()]
 
 
+def latest_companies(path: Path = COMPANIES) -> list[dict]:
+    """The newest snapshot of each listed company, for alias lookups (the clean file keeps every snapshot)."""
+    return list(latest([r for r in read(path) if r["kind"] == "company"], "ticker").values())
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--companies", type=Path, default=COMPANIES, help="clean ilboursa records")

@@ -160,10 +160,9 @@ def run(articles: list[dict], llm, find_candidates):
 def gazetteer_candidates():
     """article -> [{"id", "name"}] of known companies/institutions found by the gazetteer pass."""
     from backend.extraction.gazetteer import find_mentions, load
+    from backend.ingestion.ilboursa_loader import latest_companies
 
-    with COMPANIES.open(encoding="utf-8") as f:
-        companies = [r for r in map(json.loads, filter(str.strip, f)) if r["kind"] == "company"]
-    entities, ambiguous = load(companies)
+    entities, ambiguous = load(latest_companies(COMPANIES))
     # shortcut: people and groups are not in the gazetteer yet, so they always land in the review queue
     return lambda a: [{"id": i, "name": entities[i][0]}
                       for i in dict.fromkeys(m[0] for m in find_mentions(article_text(a), entities, ambiguous))]

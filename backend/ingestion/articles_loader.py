@@ -11,11 +11,10 @@ from collections import Counter
 from pathlib import Path
 
 from backend.extraction.gazetteer import find_mentions, load
-from backend.ingestion.ilboursa_loader import write
+from backend.ingestion.ilboursa_loader import COMPANIES, latest_companies, read, write
 from backend.ontology_v2 import Edge, Label, Node, Rel
 
 ARTICLES = Path("scraper/data/clean/articles.jsonl")
-RAW_ILBOURSA = Path("scraper/data/raw/ilboursa")
 
 
 def build(articles: list[dict], companies: list[dict]) -> tuple[dict[str, Node], list[Edge]]:
@@ -59,13 +58,10 @@ def checks(nodes: dict[str, Node], edges: list[Edge]) -> dict:
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--articles", type=Path, default=ARTICLES)
-    ap.add_argument("--companies", type=Path, default=None, help="ilboursa raw JSONL (default: latest)")
+    ap.add_argument("--companies", type=Path, default=COMPANIES, help="clean ilboursa records (newest snapshot per ticker)")
     ap.add_argument("--write", action="store_true", help="write to Neo4j (default: dry run)")
     args = ap.parse_args()
-    raw = args.companies or sorted(RAW_ILBOURSA.glob("*.jsonl"))[-1]
-    companies = [r for line in raw.open(encoding="utf-8") if line.strip() and (r := json.loads(line))["kind"] == "company"]
-    articles = [json.loads(line) for line in args.articles.open(encoding="utf-8") if line.strip()]
-    nodes, edges = build(articles, companies)
+    nodes, edges = build(read(args.articles), latest_companies(args.companies))
     print(json.dumps(checks(nodes, edges), ensure_ascii=False, indent=1))
     if args.write:
         write(nodes, edges, reset=False)

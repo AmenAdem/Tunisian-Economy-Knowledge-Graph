@@ -1,11 +1,12 @@
 """Offline tests for the ilboursa -> v2 graph loader (no Neo4j)."""
 
+import json
 from collections import Counter
 
 import pytest
 from pydantic import ValidationError
 
-from backend.ingestion.ilboursa_loader import build, checks
+from backend.ingestion.ilboursa_loader import build, checks, latest_companies
 from backend.ontology_v2 import Edge, Label, Rel
 
 
@@ -112,3 +113,12 @@ def test_about_uses_article_id_from_clean_and_never_hashes_urls():
     assert nodes["article:deadbeef"].name == news["url"]
     with pytest.raises(ValueError):
         build([company("AB", "AMEN BANK"), {k: v for k, v in news.items() if k != "article_id"}])
+
+
+def test_latest_companies_keeps_one_snapshot_per_ticker(tmp_path):
+    rows = [{"kind": "company", "ticker": "AB", "name": "OLD NAME", "scraped_at": "2026-10-17T10:00:00+01:00"},
+            {"kind": "company", "ticker": "AB", "name": "NEW NAME", "scraped_at": "2026-12-16T10:00:00+01:00"},
+            {"kind": "company_news", "ticker": "AB", "url": "https://x/1", "scraped_at": "2026-12-16T10:00:00+01:00"}]
+    path = tmp_path / "companies.jsonl"
+    path.write_text("".join(json.dumps(r) + "\n" for r in rows), encoding="utf-8")
+    assert [c["name"] for c in latest_companies(path)] == ["NEW NAME"]  # one alias source per ticker, the newest
