@@ -62,7 +62,7 @@ This project automatically processes documents (PDFs, web articles) about Tunisi
 ```bash
 # Clone the repository
 git clone https://github.com/AmenAdem/Tunisian-Economy-Knowledge-Graph.git
-cd Tunisian-Economy-Knowledge-Graph.git
+cd Tunisian-Economy-Knowledge-Graph
 
 # Create environment file
 cp .env.example .env
