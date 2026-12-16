@@ -2,6 +2,9 @@
 Tests for the provider-generic LLM layer (no network).
 """
 
+import subprocess
+import sys
+
 import pytest
 from pydantic import BaseModel
 
@@ -84,3 +87,18 @@ def test_get_llm_model_override_and_openai_compatible_base_url(monkeypatch):
 def test_get_llm_unknown_provider():
     with pytest.raises(ValueError):
         get_llm("nope")
+
+
+def test_import_does_not_load_sdks():
+    code = "import sys, backend.llm; print(sorted({'anthropic', 'ollama'} & set(sys.modules)))"
+    out = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, check=True)
+    assert out.stdout.strip() == "[]"
+
+
+@pytest.mark.parametrize("provider,sdk", [("claude", "anthropic"), ("ollama", "ollama")])
+def test_missing_sdk_names_the_extra(monkeypatch, provider, sdk):
+    monkeypatch.setitem(sys.modules, sdk, None)  # makes `import <sdk>` fail
+    for mod in ("claude_client", "ollama_client"):
+        monkeypatch.delitem(sys.modules, f"backend.llm.{mod}", raising=False)
+    with pytest.raises(ImportError, match=rf"uv sync --extra {provider}"):
+        get_llm(provider)
