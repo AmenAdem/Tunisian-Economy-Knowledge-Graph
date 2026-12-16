@@ -1,10 +1,11 @@
 """
 Load ilboursa structured company data (raw spider JSONL) into the v2 graph.
 
-    python -m backend.ingestion.ilboursa_loader scraper/data/raw/ilboursa/<date>.jsonl            # dry run: counts + checks
-    python -m backend.ingestion.ilboursa_loader <file> --write [--reset]                           # write to Neo4j
+    python -m backend.ingestion.ilboursa_loader                    # dry run on the clean files: counts + checks
+    python -m backend.ingestion.ilboursa_loader --write [--reset]  # write to Neo4j
 
-No LLM involved: owners, leaders, sectors and financials come straight from ilboursa tables.
+Reads the output of scraper/clean.py (it decides article ids). No LLM involved: owners, leaders, sectors
+and financials come straight from ilboursa tables; every snapshot of owners and roles is kept.
 """
 
 import argparse
@@ -17,6 +18,8 @@ from pathlib import Path
 
 from backend.ontology_v2 import Edge, Label, Node, Rel, norm, slug
 
+COMPANIES = Path("scraper/data/clean/ilboursa_companies.jsonl")
+ARTICLES = Path("scraper/data/clean/articles.jsonl")
 NEWS_LIST = "https://www.ilboursa.com/marches/news_valeur?s={}"
 FREE_FLOAT = {"public sur la place de tunis", "public", "divers", "autres", "flottant"}
 INSTITUTION_WORDS = re.compile(r"\b(etat|ministere|cnss|cnrps|caisse|office|banque centrale|republique)\b")
@@ -26,18 +29,19 @@ CORPORATE_WORDS = re.compile(r"\b(sa|ste|societe|sicaf|sicar|fcpr|assurance|assu
 HOLDER_NOISE = re.compile(r"\b(groupe|group|feu|el|famille|heritiers|assurance|assurances|ste|societe|sa)\b")
 LEGAL_FORMS = re.compile(r"\b(ste|sa|societe|la|le|l)\b")
 
-# ilboursa financial row label -> (indicator id, unit). Growth rows are derivable, so skipped.
-INDICATORS = {
-    "chiffre d affaires": ("revenue", "kTND"),
-    "resultat net": ("net_income", "kTND"),
-    "bnpa": ("eps", "TND"),
-    "per": ("per", "ratio"),
-    "dividende": ("dividend_per_share", "TND"),
+# ilboursa financial row label -> FinancialPeriod property, unit in the name. Growth rows are derivable, so skipped.
+FINANCIALS = {
+    "chiffre d affaires": "revenue_ktnd",
+    "resultat net": "net_income_ktnd",
+    "bnpa": "eps_tnd",
+    "per": "per",
+    "dividende": "dividend_per_share_tnd",
 }
 
 
 def article_id(url: str) -> str:
-    # same scheme as scraper/clean.py, so cleaned articles land on the same node
+    # same scheme as scraper/clean.py, for urls that are ALREADY canonical. build() never calls it:
+    # clean.py is the only place that canonicalizes urls, and it hands over article_id on company_news records.
     return "article:" + hashlib.sha1(url.encode()).hexdigest()
 
 
@@ -56,13 +60,30 @@ def company_labels(name: str, sector: str | None) -> list[Label]:
     return labels
 
 
-def build(records: list[dict]) -> tuple[dict[str, Node], list[Edge]]:
+def latest(rows: list[dict], key: str) -> dict:
+    """One record per `key`, the most recent snapshot winning."""
+    return {r[key]: r for r in sorted(rows, key=lambda r: r["scraped_at"]) if r.get(key)}
+
+
+def financial_periods(c: dict) -> dict[str, dict]:
+    years: dict[str, dict] = defaultdict(dict)
+    for label, values in c["financials_ktnd"].items():
+        if prop := FINANCIALS.get(norm(label)):
+            for year, value in values.items():
+                if value is not None:
+                    years[year][prop] = value
+    return years
+
+
+def build(records: list[dict], articles: list[dict] | None = None) -> tuple[dict[str, Node], list[Edge]]:
+    """records: clean ilboursa_companies.jsonl rows; articles: clean articles.jsonl rows (titles and dates only)."""
     by_kind = defaultdict(list)
     for r in records:
         by_kind[r["kind"]].append(r)
-    companies = {r["ticker"]: r for r in sorted(by_kind["company"], key=lambda r: r["scraped_at"])}  # latest wins
-    sectors = {r["ticker"]: r["sector"] for r in by_kind["sector"] if r.get("sector")}
-    articles = {r["url"]: r for r in by_kind["article"]}
+    snapshots = sorted(by_kind["company"], key=lambda r: r["scraped_at"])  # oldest first
+    companies = latest(snapshots, "ticker")  # node properties and financials come from the latest snapshot
+    sectors = {t: r["sector"] for t, r in latest(by_kind["sector"], "ticker").items() if r.get("sector")}
+    clean = {a["id"]: a for a in articles or []}
 
     nodes: dict[str, Node] = {}
     edges: list[Edge] = []
@@ -80,43 +101,50 @@ def build(records: list[dict]) -> tuple[dict[str, Node], list[Edge]]:
         listed[company_key(c["name"] or t)] = cid
         if norm(c["name"] or "").startswith(norm(t)):  # holder "STB" -> "STB BANK"; not "SAM" -> "MEUBLES INTERIEURS"
             listed[norm(t)] = cid
+    for c in snapshots:  # former leaders can still be shareholders in an older snapshot
         for leader in c["leaders"]:
             leaders[norm(leader["name"])] = f"person:{slug(leader['name'])}"
 
     for t, c in companies.items():
-        cid, src, as_of = f"ticker:{t}", c["url"], c["scraped_at"][:10]
+        cid, src = f"ticker:{t}", c["url"]
         if t in sectors:
             sid = add(Node(id=f"sector:{slug(sectors[t])}", labels=[Label.SECTOR], name=sectors[t].title()))
             edges.append(Edge(source=cid, rel=Rel.IN_SECTOR, target=sid, sources=[f"https://www.ilboursa.com/marches/secteur/{t}"]))
+        for year, props in financial_periods(c).items():
+            fid = add(Node(id=f"financials:{t}:{year}", labels=[Label.FINANCIAL_PERIOD], name=f"{c['name'] or t} {year}",
+                           props={"period": year, **props, "as_of": c["scraped_at"][:10]}))
+            edges.append(Edge(source=cid, rel=Rel.HAS_FINANCIALS, target=fid, key=year, sources=[src]))
 
+    for c in snapshots:  # ownership and roles change: every snapshot gets its own edges, keyed by its date
+        t = c["ticker"]
+        if t not in companies:
+            continue
+        cid, src, as_of = f"ticker:{t}", c["url"], c["scraped_at"][:10]
         for leader in c["leaders"]:
             # shortcut: people are keyed by normalized name, so homonyms merge; add a review step if that shows up
             pid = add(Node(id=f"person:{slug(leader['name'])}", labels=[Label.PERSON], name=re.sub(r"^(Mr|Mme|Mlle|M)\.?\s+", "", leader["name"])))
-            edges.append(Edge(source=pid, rel=Rel.HOLDS_ROLE_AT, target=cid, key=leader["role"], props={"role": leader["role"], "as_of": as_of}, sources=[src]))
+            edges.append(Edge(source=pid, rel=Rel.HOLDS_ROLE_AT, target=cid, key=f"{leader['role']}@{as_of}", props={"role": leader["role"], "as_of": as_of}, sources=[src]))
 
         seen = Counter()
         for sh in c["shareholders"]:
             hid = holder(sh["holder"], listed, leaders, add)
             if hid and hid != cid:
                 seen[hid] += 1  # same holder listed twice (ELBENE: "SAM" 12.99 and 12.52) -> keep both rows
-                key = "" if seen[hid] == 1 else str(seen[hid])
+                key = as_of if seen[hid] == 1 else f"{as_of}#{seen[hid]}"
                 edges.append(Edge(source=hid, rel=Rel.OWNS_SHARES, target=cid, key=key, props={"pct": sh["pct"], "as_of": as_of}, sources=[src]))
 
-        for label, years in c["financials_ktnd"].items():
-            if norm(label) not in INDICATORS:
-                continue
-            ind, unit = INDICATORS[norm(label)]
-            iid = add(Node(id=f"indicator:{ind}", labels=[Label.INDICATOR], name=ind, props={"unit": unit}))
-            for year, value in years.items():
-                if value is not None:
-                    edges.append(Edge(source=cid, rel=Rel.REPORTS, target=iid, key=year, props={"period": year, "value": value, "unit": unit}, sources=[src]))
-
+    about = set()  # company_news repeats across snapshots
     for n in by_kind["company_news"]:
         if f"ticker:{n['ticker']}" not in nodes:
             continue
-        a = articles.get(n["url"], {})
-        aid = add(Node(id=article_id(n["url"]), labels=[Label.ARTICLE], name=a.get("title") or n["url"], props={
-            "url": n["url"], "source": "ilboursa", "published_at": a.get("published_at") or n["listed_at"]}))
+        if "article_id" not in n:
+            raise ValueError("company_news record without article_id: re-run scraper/clean.py")
+        if (n["ticker"], n["article_id"]) in about:
+            continue
+        about.add((n["ticker"], n["article_id"]))
+        a = clean.get(n["article_id"], {})
+        aid = add(Node(id="article:" + n["article_id"], labels=[Label.ARTICLE], name=a.get("title") or n["url"], props={
+            "url": n["url"], "source": a.get("source", "ilboursa"), "published_at": a.get("published_at") or n["listed_at"]}))
         edges.append(Edge(source=aid, rel=Rel.ABOUT, target=f"ticker:{n['ticker']}", sources=[NEWS_LIST.format(n["ticker"])]))
 
     return nodes, edges
@@ -189,14 +217,19 @@ def write(nodes: dict[str, Node], edges: list[Edge], reset: bool) -> None:
     client.close()
 
 
+def read(path: Path) -> list[dict]:
+    with path.open(encoding="utf-8") as f:
+        return [json.loads(line) for line in f if line.strip()]
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("files", nargs="+", type=Path)
+    ap.add_argument("--companies", type=Path, default=COMPANIES, help="clean ilboursa records")
+    ap.add_argument("--articles", type=Path, default=ARTICLES, help="clean articles, for Article titles and dates")
     ap.add_argument("--write", action="store_true", help="write to Neo4j (default: dry run)")
     ap.add_argument("--reset", action="store_true", help="delete the whole graph first (old v1 graph)")
     args = ap.parse_args()
-    records = [json.loads(line) for f in args.files for line in f.open(encoding="utf-8") if line.strip()]
-    nodes, edges = build(records)
+    nodes, edges = build(read(args.companies), read(args.articles) if args.articles.exists() else [])
     print(json.dumps(checks(nodes, edges), ensure_ascii=False, indent=1))
     if args.write:
         write(nodes, edges, args.reset)

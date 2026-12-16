@@ -25,6 +25,7 @@ class Label(StrEnum):
     PERSON = "Person"
     SECTOR = "Sector"
     INDICATOR = "Indicator"  # revenue, net income, inflation, TMM...
+    FINANCIAL_PERIOD = "FinancialPeriod"  # one company, one fiscal year; hangs off the company, never shared
     EVENT = "Event"  # results, dividend, capital increase, appointment...
     ARTICLE = "Article"
 
@@ -36,7 +37,8 @@ class Rel(StrEnum):
     PART_OF_GROUP = "PART_OF_GROUP"  # Company -> Group
     OWNS_SHARES = "OWNS_SHARES"  # Holder -> Company {pct}
     IN_SECTOR = "IN_SECTOR"  # Company -> Sector
-    REPORTS = "REPORTS"  # Company/Institution -> Indicator {period, value, unit}
+    REPORTS = "REPORTS"  # Company/Institution -> Indicator {period, value, unit}; macro series, not company financials
+    HAS_FINANCIALS = "HAS_FINANCIALS"  # Company -> FinancialPeriod, key = fiscal year
     INVOLVES = "INVOLVES"  # Event -> Entity
 
 
@@ -51,7 +53,7 @@ class Edge(BaseModel):
     source: str
     rel: Rel
     target: str
-    key: str = ""  # extra MERGE key when one pair can have several edges (REPORTS per period)
+    key: str = ""  # extra MERGE key when one pair can have several edges (HAS_FINANCIALS per year, OWNS_SHARES per snapshot)
     props: dict = Field(default_factory=dict)
     sources: list[str] = Field(min_length=1)  # no source, no edge
 
