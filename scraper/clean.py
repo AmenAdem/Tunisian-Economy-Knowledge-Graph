@@ -300,6 +300,41 @@ def write_jsonl(path: Path, rows):
     os.replace(tmp, path)  # never leave a half-written output
 
 
+ILBOURSA_ID = re.compile(r"^https?://(?:www\.)?ilboursa\.com/.*_(\d+)$")  # the numeric suffix is ilboursa's stable article id
+
+
+def ilboursa_num(url: str) -> str | None:
+    m = ILBOURSA_ID.match(canonical_url(url))
+    return m.group(1) if m else None
+
+
+def snapshot_key(r: dict) -> tuple:
+    """One record per (kind, ticker, url, snapshot day): later days are history, not duplicates."""
+    return (r.get("kind"), r.get("ticker"), r.get("url"), (r.get("scraped_at") or "")[:10])
+
+
+def link_company_news(records: list[dict], articles: list[dict], stats: Counter) -> None:
+    """Point each company_news record at the clean article it lists. The only place article ids are decided.
+
+    Match order: ilboursa numeric id (survives the raw url's nbsp/oe/ordinal quirks), then the canonical url
+    (also matches copies merged into another article by dedup), else the hash of the canonical url
+    (the article is not in the corpus: the id is still the one it would get if it were).
+    """
+    by_num, by_url = {}, {}
+    for a in articles:
+        for u in (a["url"], *a["also_published_at"]):
+            by_url.setdefault(u, a)
+            if (n := ilboursa_num(u)):
+                by_num.setdefault(n, a)
+    for r in records:
+        if r.get("kind") != "company_news":
+            continue
+        url = canonical_url(r.get("url") or "")
+        a = by_num.get(ilboursa_num(url) or "") or by_url.get(url)
+        r["article_id"], r["url"], r["in_corpus"] = (a["id"], a["url"], True) if a else (sha1(url), url, False)
+        stats["company_news_linked" if a else "company_news_no_clean_article"] += 1
+
+
 def main():
     stats, articles, companies = Counter(), [], {}
     versions = {s: profile_version(s) for s in PROFILES}
@@ -318,7 +353,7 @@ def main():
                     stats["ignored_non_article"] += 1
                     continue
                 stats["companies_read"] += 1
-                key = (r.get("kind"), r.get("ticker"), r.get("url"))
+                key = snapshot_key(r)
                 if key not in companies or ts(r) >= ts(companies[key]):
                     companies[key] = r
             else:
@@ -336,12 +371,14 @@ def main():
     stats.update(f"kept:{a['source']}" for a in kept)
     stats["no_published_at"] = sum(a["published_at"] is None for a in kept)
     stats["companies_kept"] = len(companies)
+    link_company_news(list(companies.values()), kept, stats)
 
     OUT.mkdir(parents=True, exist_ok=True)
     write_jsonl(OUT / "articles.jsonl", kept)
     write_jsonl(OUT / "ilboursa_companies.jsonl", companies.values())
     for k in ("read", "kept", "skipped_paywalled", "skipped_empty", "deduped_id", "deduped_hash", "deduped_title",
-              "no_published_at", "bad_lines", "ignored_non_article", "companies_read", "companies_kept"):
+              "no_published_at", "bad_lines", "ignored_non_article", "companies_read", "companies_kept",
+              "company_news_linked", "company_news_no_clean_article"):
         print(f"{k}={stats[k]}")
     for k in sorted(k for k in stats if ":" in k):
         print(f"{k}={stats[k]}")
