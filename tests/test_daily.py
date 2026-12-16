@@ -10,8 +10,9 @@ daily = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(daily)
 
 NOW = datetime(2026, 12, 17, 6, 30, tzinfo=UTC)
-SPIDER_OK = "log line\nitems=12 requests=40 robots_disallowed=0 completed=True -> scraper/data/raw/x/y.jsonl\n"
+SPIDER_OK = "items=12 requests=40 robots_disallowed=0 completed=True -> scraper/data/raw/x/y.jsonl\n"
 CLEAN_OUT = "read=100\nkept=90\nkept:ilboursa=30\n"
+STDERR_LOG = "[2026-12-16 23:57:33]:(ilboursa) INFO: Fetched (200) <GET https://example.org/a>\n"
 LOADER_OUT = '{\n "nodes": 3\n}\nwritten: 3 nodes, 2 edges\n'
 
 
@@ -20,14 +21,20 @@ class Fake:
 
     def __init__(self, **overrides):
         self.calls: list[list[str]] = []
+        self.timeouts: list = []
         self.overrides = overrides  # source name -> (code, output)
 
-    def __call__(self, cmd):
+    def __call__(self, cmd, timeout=None):
         self.calls.append(cmd)
+        self.timeouts.append(timeout)
+        code, out = self.answer(cmd)
+        return code, out, STDERR_LOG  # Scrapling logs on stderr; it must never reach the parsers
+
+    def answer(self, cmd):
         joined = " ".join(cmd)
         for key, res in self.overrides.items():
             if key in joined:
-                return res
+                return res if isinstance(res, tuple) else (res, "")
         if cmd[0] == "git":
             return 0, "abc123\n"
         if "clean.py" in joined:
@@ -108,7 +115,7 @@ def test_manifest_content(root, monkeypatch):
     m = last_manifest(root)
     assert [c[1] for c in fake.calls if "--days" in c] == ["scraper/ilboursa.py", "scraper/businessnews.py"]
     assert list(m["sources"]) == ["ilboursa", "businessnews"]
-    assert m["sources"]["ilboursa"] == {"days": 3, "exit_code": 0, "items": 12, "requests": 40, "completed": True,
+    assert m["sources"]["ilboursa"] == {"days": 3, "exit_code": 0, "timed_out": False, "items": 12, "requests": 40, "completed": True,
                                         "ok": True, "log": m["sources"]["ilboursa"]["log"]}
     assert m["git_commit"] == "abc123"
     assert m["clean"]["stats"]["kept"] == 90
@@ -182,3 +189,54 @@ def test_write_propagates(root, monkeypatch):
 def test_unknown_source_rejected(root, monkeypatch):
     with pytest.raises(SystemExit):
         run(monkeypatch, Fake(), "--sources", "nope")
+
+
+def test_stats_line_found_despite_stderr_logs(root, monkeypatch):
+    assert run(monkeypatch, Fake()) == 0
+    m = last_manifest(root)
+    assert m["sources"]["ilboursa"]["items"] == 12
+    log = (root / m["sources"]["ilboursa"]["log"]).read_text()
+    assert "--- stdout ---\nitems=12" in log and "--- stderr ---\n[2026-12-16" in log
+
+
+def test_timeouts_are_passed(root, monkeypatch):
+    fake = Fake()
+    run(monkeypatch, fake)
+    t = [x for c, x in zip(fake.calls, fake.timeouts, strict=True) if c[0] != "git"]
+    assert t == [daily.SPIDER_TIMEOUT] * 3 + [daily.CLEAN_TIMEOUT] + [daily.LOADER_TIMEOUT] * 2
+
+
+def test_timeout_fails_step_and_continues(root, monkeypatch):
+    class Slow(Fake):
+        def __call__(self, cmd, timeout=None):
+            if "businessnews.py" in " ".join(cmd):
+                self.calls.append(cmd)
+                return None, "", STDERR_LOG
+            return super().__call__(cmd, timeout)
+
+    fake = Slow()
+    assert run(monkeypatch, fake) == 1
+    m = last_manifest(root)
+    b = m["sources"]["businessnews"]
+    assert b["exit_code"] is None and b["timed_out"] is True and b["ok"] is False
+    assert m["sources"]["webmanagercenter"]["ok"] is True and m["clean"]["ok"]
+    assert "TIMED OUT" in (root / b["log"]).read_text()
+
+
+def test_run_cmd_timeout(root):
+    code, out, err = daily.run_cmd(["sleep", "5"], timeout=0.1)
+    assert code is None
+
+
+def test_lock_blocks_second_run(root, monkeypatch, capsys):
+    import fcntl
+
+    (root / "data" / "runs").mkdir(parents=True)
+    with (root / "data" / "runs" / ".daily.lock").open("w") as held:
+        fcntl.flock(held, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        fake = Fake()
+        assert run(monkeypatch, fake) == 2
+        assert run(monkeypatch, fake, "--dry-run") == 0  # no lock needed
+    assert "another daily run is in progress" in capsys.readouterr().out
+    assert not list((root / "data" / "runs").glob("*.json"))
+    assert fake.calls == []

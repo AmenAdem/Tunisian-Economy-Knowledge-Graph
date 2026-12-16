@@ -1,4 +1,4 @@
-.PHONY: help build up down restart logs clean test
+.PHONY: help build up down restart logs clean test daily
 
 help:
 	@echo "Tunisian Economy Knowledge Graph - Docker Commands"

@@ -3,6 +3,7 @@
 Run with the scraper venv: scraper/.venv/bin/python scripts/daily.py [--dry-run]
 """
 import argparse
+import fcntl
 import json
 import re
 import subprocess
@@ -18,12 +19,23 @@ UV = ["uv", "run", "-q", "--no-project", "--python", "3.12", "--with", "pydantic
 LOADERS = ["backend.ingestion.ilboursa_loader", "backend.ingestion.articles_loader"]
 STATS_RE = re.compile(r"items=(\d+) requests=(\d+) .*?completed=(True|False)")
 STAMP = "%Y%m%dT%H%M%SZ"
+SPIDER_TIMEOUT = 4 * 3600  # an unattended job must never hang
+CLEAN_TIMEOUT = 30 * 60
+LOADER_TIMEOUT = 30 * 60
+GIT_TIMEOUT = 30
 
 
-def run_cmd(cmd: list[str]) -> tuple[int, str]:
-    """The only place a subprocess starts, so tests can replace it. Returns (exit code, stdout+stderr)."""
-    p = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True, check=False)
-    return p.returncode, p.stdout + p.stderr
+def run_cmd(cmd: list[str], timeout: float | None = None) -> tuple[int | None, str, str]:
+    """The only place a subprocess starts, so tests can replace it. Returns (exit code, stdout, stderr).
+
+    The exit code is None on timeout. Scrapling logs to stderr, so callers parse stdout only.
+    """
+    try:
+        p = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True, check=False, timeout=timeout)
+    except subprocess.TimeoutExpired as e:
+        text = lambda b: b.decode(errors="replace") if isinstance(b, bytes) else (b or "")  # noqa: E731
+        return None, text(e.stdout), text(e.stderr)
+    return p.returncode, p.stdout, p.stderr
 
 
 def iso(t: datetime) -> str:
@@ -77,12 +89,18 @@ def parse_json(out: str) -> dict | None:
         return None
 
 
-def step(name: str, cmd: list[str], stamp: str) -> tuple[int, str, str]:
-    """Run one command and keep its full output in logs/daily/. Returns (exit code, output, log path)."""
-    code, out = run_cmd(cmd)
+def timeout_for(name: str) -> int:
+    return SPIDER_TIMEOUT if name in SOURCES else CLEAN_TIMEOUT if name == "clean" else LOADER_TIMEOUT
+
+
+def step(name: str, cmd: list[str], stamp: str) -> tuple[int | None, str, str]:
+    """Run one command and keep its full output in logs/daily/. Returns (exit code, stdout, log path)."""
+    code, out, err = run_cmd(cmd, timeout_for(name))
     log = ROOT / "logs" / "daily" / f"{stamp}-{name}.log"
     log.parent.mkdir(parents=True, exist_ok=True)
-    log.write_text(f"$ {' '.join(cmd)}\nexit={code}\n\n{out}", encoding="utf-8")
+    status = "TIMED OUT" if code is None else code
+    log.write_text(f"$ {' '.join(cmd)}\nexit={status}\n\n--- stdout ---\n{out}\n--- stderr ---\n{err}",
+                   encoding="utf-8")
     return code, out, str(log.relative_to(ROOT))
 
 
@@ -107,24 +125,41 @@ def main(argv: list[str] | None = None) -> int:
     sources = [s for s in SOURCES if s in wanted]
 
     started = datetime.now(UTC)
-    steps = plan(sources, started, not args.no_load, args.write)
     if args.dry_run:
-        for name, cmd in steps:
-            print(f"[{name}] {' '.join(cmd)}")
-        return 0
+        return dry_run(sources, started, args)
+    (ROOT / "data" / "runs").mkdir(parents=True, exist_ok=True)
+    with (ROOT / "data" / "runs" / ".daily.lock").open("w") as lock:
+        try:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            print("another daily run is in progress")
+            return 2
+        return run_all(sources, started, args)
+
+
+def dry_run(sources: list[str], started: datetime, args: argparse.Namespace) -> int:
+    for name, cmd in plan(sources, started, not args.no_load, args.write):
+        print(f"[{name}] {' '.join(cmd)}")
+    return 0
+
+
+def run_all(sources: list[str], started: datetime, args: argparse.Namespace) -> int:
+    steps = plan(sources, started, not args.no_load, args.write)
 
     stamp = started.strftime(STAMP)
-    _, commit = run_cmd(["git", "rev-parse", "HEAD"])
+    _, commit, _ = run_cmd(["git", "rev-parse", "HEAD"], GIT_TIMEOUT)
     manifest: dict = {"started_at": iso(started), "git_commit": commit.strip(), "sources": {}}
     for name, cmd in steps[:len(sources)]:
         code, out, log = step(name, cmd, stamp)
         s = parse_spider(out)
         ok = code == 0 and s["completed"] is True and bool(s["items"])
-        manifest["sources"][name] = {"days": int(cmd[-1]), "exit_code": code, **s, "ok": ok, "log": log}
+        manifest["sources"][name] = {"days": int(cmd[-1]), "exit_code": code, "timed_out": code is None, **s, "ok": ok,
+                                    "log": log}
         print(f"{name}: ok={ok} items={s['items']} days={cmd[-1]}")
 
     code, out, log = step("clean", steps[len(sources)][1], stamp)
-    manifest["clean"] = {"exit_code": code, "stats": parse_kv(out), "ok": code == 0, "log": log}
+    manifest["clean"] = {"exit_code": code, "timed_out": code is None, "stats": parse_kv(out),
+                       "ok": code == 0, "log": log}
     print(f"clean: ok={code == 0}")
 
     loaders: dict = {}
@@ -137,7 +172,7 @@ def main(argv: list[str] | None = None) -> int:
         for name, cmd in steps[len(sources) + 1:]:
             lcode, lout, llog = step(name, cmd, stamp)
             summary = parse_json(lout)
-            loaders[name] = {"exit_code": lcode, "summary": summary, "ok": lcode == 0 and summary is not None,
+            loaders[name] = {"exit_code": lcode, "timed_out": lcode is None, "summary": summary, "ok": lcode == 0 and summary is not None,
                              "log": llog}
             print(f"{name}: ok={loaders[name]['ok']}")
     manifest["loaders"] = loaders
