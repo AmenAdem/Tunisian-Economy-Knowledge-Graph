@@ -93,7 +93,8 @@ def gazetteer_adapter(conn, companies: list[dict], articles: list[dict], gazette
                             method="gazetteer", version=VERSIONS["gazetteer"], qualifiers=q))
 
 
-def llm_adapter(conn, extracted_dir: Path | None, articles: list[dict], docs: dict, claims: list[dict], queue: list[dict]) -> None:
+def llm_adapter(conn, extracted_dir: Path | None, articles: list[dict], docs: dict, claims: list[dict], queue: list[dict],
+                rejected_names: frozenset[str] = frozenset()) -> None:
     """Fragments never create entities: an edge whose endpoints are not both known goes to the review queue."""
     exists = lambda i: conn.execute("SELECT 1 FROM entities WHERE id = ? AND status != 'rejected'", (i,)).fetchone() is not None  # noqa: E731
     clean = {"article:" + a["id"]: a for a in articles}
@@ -108,6 +109,8 @@ def llm_adapter(conn, extracted_dir: Path | None, articles: list[dict], docs: di
             doc = docs.setdefault(f["article_id"], article_doc(f["article_id"], f["url"], a.get("title"), a.get("source"), a.get("published_at")))
             for q in f.get("queue", []):
                 is_entity = q.get("kind") == "entity"
+                if is_entity and norm(q["name"]) in rejected_names:  # a human said this name is not an entity
+                    continue
                 queue.append({"kind": "entity" if is_entity else "claim", "name": q.get("name"), "norm": norm(q["name"]) if is_entity else None,
                               "type_guess": q.get("type"), "payload": q, "document_id": doc["id"], "evidence": q.get("evidence"), "method": method})
             for e in f.get("edges", []):
@@ -148,7 +151,8 @@ def run(conn, *, companies: list[dict], articles: list[dict], extracted_dir: Pat
     queue: list[dict] = []
     ilboursa_adapter(conn, companies, articles, docs, claims)
     gazetteer_adapter(conn, latest, articles, gazetteer, docs, claims)
-    llm_adapter(conn, extracted_dir, articles, docs, claims, queue)
+    rejected_names = frozenset(r["norm"] for r in curated.rejections if r["kind"] == "name")
+    llm_adapter(conn, extracted_dir, articles, docs, claims, queue, rejected_names)
     claims.sort(key=lambda c: json.dumps(c, sort_keys=True, ensure_ascii=False))  # claim ids must not depend on input order
     queue.sort(key=lambda q: json.dumps(q, sort_keys=True, ensure_ascii=False))
     db.insert(conn, "documents", [docs[i] for i in sorted(docs)])

@@ -15,6 +15,7 @@ class Curated:
     entities: list[dict] = field(default_factory=list)
     merges: list[dict] = field(default_factory=list)
     rejections: list[dict] = field(default_factory=list)
+    aliases: list[dict] = field(default_factory=list)  # {entity_id, alias, date}: a name that refers to an existing entity
 
 
 def read_jsonl(path: Path) -> list[dict]:
@@ -24,9 +25,9 @@ def read_jsonl(path: Path) -> list[dict]:
 
 
 def load_curated(curated_dir: Path | None) -> Curated:
-    """The three curated files; a missing file or directory counts as empty."""
+    """The four curated files; a missing file or directory counts as empty."""
     d = Path(curated_dir) if curated_dir else Path("/nonexistent")
-    return Curated(*(read_jsonl(d / f"{name}.jsonl") for name in ("entities", "merges", "rejections")))
+    return Curated(*(read_jsonl(d / f"{name}.jsonl") for name in ("entities", "merges", "rejections", "aliases")))
 
 
 def add_alias(conn: sqlite3.Connection, entity_id: str, alias: str, origin: str) -> None:
@@ -74,12 +75,19 @@ def apply(conn: sqlite3.Connection, curated: Curated) -> dict:
         conn.execute("INSERT OR IGNORE INTO aliases SELECT ?, alias, norm, origin FROM aliases WHERE entity_id = ?", (m["into"], m["from"]))
         stats["merged"] += 1
     for r in curated.rejections:
+        if r["kind"] == "name":  # an LLM name: handled at ingest, it never becomes a queue row
+            continue
         if r["kind"] == "entity":
             stats["rejected_entities"] += conn.execute("UPDATE entities SET status='rejected' WHERE id=?", (r["id"],)).rowcount
         else:
             m = r["match"]
             stats["rejected_claims"] += conn.execute(
                 "UPDATE claims SET status='rejected' WHERE subject=? AND predicate=? AND object=?", (m["subject"], m["predicate"], m["object"])).rowcount
+    for a in sorted(curated.aliases, key=lambda a: (a["entity_id"], norm(a["alias"]))):  # after merges, so a merged target is followed
+        target = redirect(conn, a["entity_id"])
+        if conn.execute("SELECT 1 FROM entities WHERE id = ?", (target,)).fetchone() and norm(a["alias"]):
+            # REPLACE, not IGNORE: a decided name must show origin curated even if a scraped alias already had the same fold
+            conn.execute("INSERT OR REPLACE INTO aliases (entity_id, alias, norm, origin) VALUES (?, ?, ?, 'curated')", (target, a["alias"], norm(a["alias"])))
     return stats
 
 

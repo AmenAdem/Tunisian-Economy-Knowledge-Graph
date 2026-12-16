@@ -30,14 +30,14 @@ jobs:
           tests/test_ilboursa_loader.py tests/test_gazetteer.py
           tests/test_article_extractor.py tests/test_evaluate.py
           tests/test_llm.py tests/test_check_hidden_payload.py tests/test_daily.py
-          tests/test_kg_db.py tests/test_kg_names.py tests/test_kg_registry.py tests/test_kg_ingest.py tests/test_kg_project.py tests/test_kg_build.py tests/test_kg_project_neo4j.py
+          tests/test_kg_db.py tests/test_kg_names.py tests/test_kg_registry.py tests/test_kg_ingest.py tests/test_kg_project.py tests/test_kg_build.py tests/test_kg_review.py tests/test_kg_project_neo4j.py
       - name: Test
         run: >
           uv run --no-sync pytest -o addopts=""
           tests/test_ilboursa_loader.py tests/test_gazetteer.py
           tests/test_article_extractor.py tests/test_evaluate.py
           tests/test_llm.py tests/test_check_hidden_payload.py tests/test_daily.py
-          tests/test_kg_db.py tests/test_kg_names.py tests/test_kg_registry.py tests/test_kg_ingest.py tests/test_kg_project.py tests/test_kg_build.py
+          tests/test_kg_db.py tests/test_kg_names.py tests/test_kg_registry.py tests/test_kg_ingest.py tests/test_kg_project.py tests/test_kg_build.py tests/test_kg_review.py
 
   scraper:
     runs-on: ubuntu-latest

@@ -199,13 +199,13 @@ V2_LINT = backend/ontology_v2.py backend/ingestion/ilboursa_loader.py backend/in
 	scripts scraper/*.py scraper/tools/probe.py \
 	tests/test_ilboursa_loader.py tests/test_gazetteer.py tests/test_article_extractor.py \
 	tests/test_evaluate.py tests/test_llm.py tests/test_check_hidden_payload.py tests/test_daily.py \
-	tests/test_kg_db.py tests/test_kg_names.py tests/test_kg_registry.py tests/test_kg_ingest.py tests/test_kg_project.py tests/test_kg_build.py tests/test_kg_project_neo4j.py
+	tests/test_kg_db.py tests/test_kg_names.py tests/test_kg_registry.py tests/test_kg_ingest.py tests/test_kg_project.py tests/test_kg_build.py tests/test_kg_review.py tests/test_kg_project_neo4j.py
 
 .PHONY: test-v2 lint guard
 test-v2:
 	uv run --extra claude --extra ollama pytest -o addopts="" tests/test_ilboursa_loader.py tests/test_gazetteer.py \
 		tests/test_article_extractor.py tests/test_evaluate.py tests/test_llm.py tests/test_check_hidden_payload.py tests/test_daily.py \
-		tests/test_kg_db.py tests/test_kg_names.py tests/test_kg_registry.py tests/test_kg_ingest.py tests/test_kg_project.py tests/test_kg_build.py
+		tests/test_kg_db.py tests/test_kg_names.py tests/test_kg_registry.py tests/test_kg_ingest.py tests/test_kg_project.py tests/test_kg_build.py tests/test_kg_review.py
 	@test -x scraper/.venv/bin/python || { echo "scraper/.venv is missing: run 'cd scraper && uv sync --frozen --extra all'"; exit 1; }
 	for t in scraper/test_*.py; do scraper/.venv/bin/python $$t || exit 1; done
 
