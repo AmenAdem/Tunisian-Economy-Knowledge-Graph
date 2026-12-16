@@ -77,6 +77,7 @@ backups/
 
 # Internal documentation (not for public repo)
 CLAUDE.md
+AGENTS.md
 *_SUMMARY.md
 *_STEPS.md
 *_DESIGN.md
@@ -91,4 +92,15 @@ NOTES.md
 
 # Claude Code / AI artifacts
 .claude/
+.codex/
+.agents/
 *.env
+
+# Scraper (Scrapling)
+scraper/.venv/
+scraper/data/
+scraper/crawl/
+.scrapling_cache/
+
+# graphify output
+graphify-out/
