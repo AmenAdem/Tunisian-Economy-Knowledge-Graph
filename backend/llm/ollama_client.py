@@ -2,8 +2,7 @@
 Ollama LLM client (backward compatibility).
 """
 
-import json
-from typing import Dict, Optional
+from typing import Optional
 
 import ollama
 from loguru import logger
@@ -71,6 +70,10 @@ class OllamaClient(BaseLLMClient):
             content = response["message"]["content"]
 
             logger.debug(f"Ollama completion: {len(content)} chars in {elapsed_time:.2f}s")
+            logger.debug(
+                f"{self.model} tokens: in={response.get('prompt_eval_count')} "
+                f"out={response.get('eval_count')}"
+            )
             logger.trace(f"📥 Ollama Response (took {elapsed_time:.2f}s):")
             logger.trace(f"  Response Length: {len(content)} chars")
             logger.trace(f"  Full Response:\n{content[:1000]}{'...' if len(content) > 1000 else ''}")
@@ -82,45 +85,6 @@ class OllamaClient(BaseLLMClient):
             logger.error(f"Ollama error after {elapsed_time:.2f}s: {e}")
             logger.trace(f"  Error type: {type(e).__name__}")
             raise
-
-    def complete_json(
-        self,
-        prompt: str,
-        system_prompt: Optional[str] = None,
-        temperature: float = 0.1,
-        max_tokens: int = 2000,
-        **kwargs
-    ) -> Dict:
-        """Generate JSON completion."""
-        json_instruction = "\n\nRespond with valid JSON only."
-        if system_prompt:
-            system_prompt = system_prompt + json_instruction
-        else:
-            system_prompt = "Respond in JSON format." + json_instruction
-
-        response_text = self.complete(
-            prompt=prompt,
-            system_prompt=system_prompt,
-            temperature=temperature,
-            max_tokens=max_tokens,
-            **kwargs,
-        )
-
-        # Parse JSON
-        try:
-            response_text = response_text.strip()
-            if response_text.startswith("```json"):
-                response_text = response_text[7:]
-            if response_text.startswith("```"):
-                response_text = response_text[3:]
-            if response_text.endswith("```"):
-                response_text = response_text[:-3]
-
-            return json.loads(response_text.strip())
-
-        except json.JSONDecodeError as e:
-            logger.error(f"Failed to parse JSON: {e}")
-            raise ValueError(f"Invalid JSON from Ollama: {e}")
 
     def is_available(self) -> bool:
         """Check if Ollama is available."""

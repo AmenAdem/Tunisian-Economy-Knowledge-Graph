@@ -4,7 +4,6 @@ OpenRouter LLM client.
 Supports multiple models through OpenRouter API including free models.
 """
 
-import json
 import time
 from typing import Dict, Optional
 
@@ -137,13 +136,12 @@ class OpenRouterClient(BaseLLMClient):
                 logger.trace(f"  Response Length: {len(content)} chars")
                 logger.trace(f"  Full Response:\n{content[:1000]}{'...' if len(content) > 1000 else ''}")
 
-                # Log token usage if available
                 if "usage" in data:
                     usage = data["usage"]
-                    logger.trace(f"  Token Usage:")
-                    logger.trace(f"    Prompt: {usage.get('prompt_tokens', 'N/A')}")
-                    logger.trace(f"    Completion: {usage.get('completion_tokens', 'N/A')}")
-                    logger.trace(f"    Total: {usage.get('total_tokens', 'N/A')}")
+                    logger.debug(
+                        f"{self.model} tokens: in={usage.get('prompt_tokens')} "
+                        f"out={usage.get('completion_tokens')}"
+                    )
 
                 return content
 
@@ -185,62 +183,10 @@ class OpenRouterClient(BaseLLMClient):
         # Should not reach here, but just in case
         raise last_error if last_error else Exception("OpenRouter request failed")
 
-    def complete_json(
-        self,
-        prompt: str,
-        system_prompt: Optional[str] = None,
-        temperature: float = 0.1,
-        max_tokens: int = 2000,
-        **kwargs
-    ) -> Dict:
-        """
-        Generate JSON completion.
-
-        Args:
-            prompt: User prompt
-            system_prompt: System instructions
-            temperature: Sampling temperature
-            max_tokens: Maximum tokens
-            **kwargs: Additional parameters
-
-        Returns:
-            Parsed JSON dict
-        """
-        # Add JSON instruction to system prompt
-        json_instruction = "\n\nYou MUST respond with valid JSON only. No markdown, no explanation, just pure JSON."
-        if system_prompt:
-            system_prompt = system_prompt + json_instruction
-        else:
-            system_prompt = "You are a helpful assistant that responds in JSON format." + json_instruction
-
-        # Request JSON response format
-        kwargs["response_format"] = {"type": "json_object"}
-
-        response_text = self.complete(
-            prompt=prompt,
-            system_prompt=system_prompt,
-            temperature=temperature,
-            max_tokens=max_tokens,
-            **kwargs,
-        )
-
-        # Parse JSON
-        try:
-            # Remove markdown code blocks if present
-            response_text = response_text.strip()
-            if response_text.startswith("```json"):
-                response_text = response_text[7:]
-            if response_text.startswith("```"):
-                response_text = response_text[3:]
-            if response_text.endswith("```"):
-                response_text = response_text[:-3]
-
-            return json.loads(response_text.strip())
-
-        except json.JSONDecodeError as e:
-            logger.error(f"Failed to parse JSON response: {e}")
-            logger.error(f"Response text: {response_text[:500]}")
-            raise ValueError(f"Invalid JSON response from LLM: {e}")
+    def complete_json(self, *args, **kwargs) -> Dict:
+        """JSON completion, asking the server for JSON mode."""
+        kwargs.setdefault("response_format", {"type": "json_object"})
+        return super().complete_json(*args, **kwargs)
 
     def is_available(self) -> bool:
         """Check if OpenRouter API is available."""

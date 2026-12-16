@@ -24,7 +24,17 @@ class Settings(BaseSettings):
     neo4j_password: str = "password"
 
     # LLM Configuration
-    llm_provider: str = "openrouter"  # "openrouter" or "ollama"
+    llm_provider: str = "openrouter"  # "claude", "ollama", "openrouter", "openai_compatible"
+    llm_model: str = ""  # overrides the provider's default model when set
+
+    # Anthropic (Claude) Configuration
+    anthropic_api_key: str = ""  # empty: SDK falls back to env / `ant auth login`
+    anthropic_model: str = "claude-sonnet-5-5"
+
+    # Any OpenAI-compatible server (vLLM, LM Studio, OpenAI, ...)
+    openai_compatible_base_url: str = "http://localhost:8001/v1"
+    openai_compatible_api_key: str = ""
+    openai_compatible_model: str = ""
 
     # OpenRouter Configuration
     openrouter_api_key: str = "PUT_YOUR_API_KEY_HERE"

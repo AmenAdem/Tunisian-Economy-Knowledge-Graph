@@ -20,10 +20,11 @@ pdfplumber==0.10.3
 # Graph Database
 neo4j==5.16.0
 
-# LLM Integration (Local)
+# LLM Integration
 langchain==0.1.4
 langchain-community==0.0.20
 ollama==0.1.6
+anthropic==1.15.0
 
 # Entity Resolution
 rapidfuzz==3.6.1
