@@ -189,3 +189,6 @@ init:
 	cp .env.docker .env
 	@echo "✅ Created .env file"
 	@echo "Edit .env with your settings, then run: make up"
+
+daily:
+	scraper/.venv/bin/python scripts/daily.py

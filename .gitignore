@@ -107,3 +107,7 @@ graphify-out/
 
 # Gold-set article text: copyrighted, rebuilt locally (scripts/gold_sample.py --text)
 eval/gold_text.jsonl
+
+# Daily run manifests and logs
+data/runs/
+logs/daily/
