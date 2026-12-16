@@ -114,3 +114,6 @@ logs/daily/
 
 # uv
 .venv/
+
+# Claims ledger (rebuilt on every build: never commit it)
+data/kg.db*
