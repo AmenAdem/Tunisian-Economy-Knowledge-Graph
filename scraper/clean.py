@@ -38,7 +38,7 @@ PROFILES = {"ilboursa": "ilboursa.com", "businessnews": "businessnews.com.tn", "
 # --- text ---------------------------------------------------------------------
 
 CHARS = str.maketrans({"’": "'", "‘": "'", "‛": "'", "ʼ": "'", "“": '"', "”": '"', "„": '"',
-                       "​": None, "‌": None, "‍": None, "﻿": None, "­": None})
+                       "\u200b": None, "\u200c": None, "\u200d": None, "\ufeff": None, "\xad": None})
 
 
 def norm(s) -> str:
