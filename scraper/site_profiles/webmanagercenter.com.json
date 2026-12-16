@@ -1,0 +1,91 @@
+{
+  "domain": "webmanagercenter.com",
+  "profile_version": 1,
+  "scouted_at": "2026-10-17",
+  "fetcher": "get",
+  "requests_used": 39,
+  "robots_disallow": [],
+  "sitemaps": [
+    "https://directinfo.webmanagercenter.com/sitemap.xml",
+    "https://directinfo.webmanagercenter.com/sitemap-news.xml"
+  ],
+  "news_sitemap": "https://directinfo.webmanagercenter.com/sitemap-news.xml",
+  "archive_oldest": "2002-11-04",
+  "articles_per_year_estimate": {
+    "2026": 6600,
+    "2018": 15200,
+    "2014": 27000,
+    "2011": 2800
+  },
+  "sections": [
+    {"name": "Economie", "url": "https://www.webmanagercenter.com/economie-cat/", "pagination": "https://www.webmanagercenter.com/economie-cat/page/{n}/", "max_page_seen": 3586},
+    {"name": "Entreprises", "url": "https://www.webmanagercenter.com/entreprises-cat/", "pagination": "https://www.webmanagercenter.com/entreprises-cat/page/{n}/", "max_page_seen": 1},
+    {"name": "Bourse", "url": "https://www.webmanagercenter.com/bourse-cat/", "pagination": "https://www.webmanagercenter.com/bourse-cat/page/{n}/", "max_page_seen": 1},
+    {"name": "Finance", "url": "https://www.webmanagercenter.com/finance-cat/", "pagination": "https://www.webmanagercenter.com/finance-cat/page/{n}/", "max_page_seen": 1},
+    {"name": "Eco-finance", "url": "https://www.webmanagercenter.com/eco-finance/", "pagination": "https://www.webmanagercenter.com/eco-finance/page/{n}/", "max_page_seen": 1},
+    {"name": "Marches financiers", "url": "https://www.webmanagercenter.com/actualite/marches-financiers/", "pagination": "https://www.webmanagercenter.com/actualite/marches-financiers/page/{n}/", "max_page_seen": 1}
+  ],
+  "article_url_regex": "^https://(www|directinfo)\\.webmanagercenter\\.com/[0-9]{4}/[0-9]{2}/[0-9]{2}/([0-9]+/)?[a-z0-9-]+/$",
+  "regex_test": {"tested": 61, "matched": 49, "false_positives": 0},
+  "fields": {
+    "title": {"source": "jsonld", "selector": "script[type=\"application/ld+json\"] -> Article.headline", "attr": null, "verified": true, "samples": 5, "example": "La Bourse de Tunis clôture dans le rouge, la BIAT soutient les échanges"},
+    "published_at": {"source": "jsonld", "selector": "script[type=\"application/ld+json\"] -> Article.datePublished", "attr": null, "verified": true, "samples": 5, "example": "2026-10-12T21:04:54+00:00"},
+    "updated_at": {"source": "jsonld", "selector": "script[type=\"application/ld+json\"] -> Article.dateModified", "attr": null, "verified": false, "samples": 0, "example": null},
+    "author": {"source": "jsonld", "selector": "script[type=\"application/ld+json\"] -> Article.author.name (Person node in @graph, matched by @id)", "attr": null, "verified": true, "samples": 5, "example": "Raja Bessais"},
+    "category": {"source": "jsonld", "selector": "script[type=\"application/ld+json\"] -> Article.articleSection", "attr": null, "verified": false, "samples": 5, "example": "[\"Analyse Boursière\", \"Banques Assurances et Services Financiers\", \"Bourse\", \"TopNews\", \"Tunisie\", \"WMC avec TAP\"]"},
+    "tags": {"source": "jsonld", "selector": "script[type=\"application/ld+json\"] -> Article.keywords", "attr": null, "verified": true, "samples": 5, "example": "[\"bourse tunis\", \"bvmt\", \"tunindex\", \"tunisie\"]"},
+    "lead": {"source": "css", "selector": "div.td-post-content > p (first non-empty paragraph, heuristic)", "attr": null, "verified": false, "samples": 0, "example": "La rencontre du 14 octobre 2026 entre la FIPA et une délégation bahreïnienne remet..."},
+    "body": {"source": "css", "selector": "div.td-post-content", "attr": null, "verified": true, "samples": 5, "example": "La rencontre du 14 octobre 2026 entre la FIPA et une délégation bahreïnienne remet..."},
+    "image": {"source": "meta", "selector": "meta[property=\"og:image\"]", "attr": "content", "verified": true, "samples": 3, "example": "https://cdn2.webmanagercenter.com/wmc/wp-content/uploads/2016/11/portfinancierdeTunis_TunisFinancialHarbour_03.jpg"},
+    "canonical_url": {"source": "meta", "selector": "link[rel=\"canonical\"]", "attr": "href", "verified": true, "samples": 3, "example": "https://www.webmanagercenter.com/2026/10/16/574835/tunis-bay-la-fipa-et-les-investisseurs-bahreinis-font-le-point-sur-le-projet-de-port-financier/"},
+    "lang": {"source": "css", "selector": "html", "attr": "lang", "verified": true, "samples": 3, "example": "fr-FR"}
+  },
+  "date_format": "ISO 8601 with +00:00 offset in JSON-LD, e.g. 2026-10-12T21:04:54+00:00. Visible date is French text, e.g. '12 octobre 2026' (no time). time.entry-date[datetime] is one hour later than JSON-LD (e.g. 2026-10-12T22:04:54+00:00), unresolved, see notes.",
+  "timezone": "Africa/Tunis",
+  "languages_seen": ["fr-FR"],
+  "body_junk": [
+    {"selector_or_pattern": "div.td-post-content div.essb_links", "what": "Share-buttons block appended at the end of the body (1 per article page)", "example": "<div class=\"essb_links essb_counter_modern_right essb_displayed_bottom\">"},
+    {"selector_or_pattern": "div.td-post-content > p (text matches ^\\s*$)", "what": "Empty paragraphs left by the editor", "example": "<p> </p> as first child in artA and artD"},
+    {"selector_or_pattern": "div.td-post-content > div (text matches ^\\s*$)", "what": "Empty wrapper divs with no text", "example": "<div class=\"\"> </div> between blocks in artD"},
+    {"selector_or_pattern": "^\\s*(Lire aussi|À lire|A lire)\\b", "what": "Related-article call-outs (not observed in the 5 sampled bodies; the td-related block is outside div.td-post-content)", "example": "none observed"},
+    {"selector_or_pattern": "div.essb_mailform", "what": "Newsletter/share mail form. Not inside the body on any sampled page, strip only if the body selector is widened", "example": "<div class=\"essb_mailform\">"},
+    {"selector_or_pattern": "^\\s*(Photo|Crédit|Credit|©)\\b", "what": "Photo credit line (none observed inside the body; a 'crédit bancaire' occurrence in artD is body text, keep it)", "example": "none observed"},
+    {"selector_or_pattern": "blockquote.twitter-tweet, iframe", "what": "Embedded tweets and iframes (none observed in the 5 sampled bodies)", "example": "none observed"},
+    {"selector_or_pattern": "^La suite de l[’']article sur\\s*:", "what": "Legacy redirect stub on old archive articles (2002); body is only this line, drop the article or flag it as short", "example": "La suite de l’article sur : http://www.infotunisie.com/2002/12/171202-4.html"}
+  ],
+  "market_tables": [],
+  "company_list_url": null,
+  "sample_urls": [
+    "https://www.webmanagercenter.com/2026/10/12/574555/la-bourse-de-tunis-cloture-dans-le-rouge-la-biat-soutient-les-echanges/",
+    "https://www.webmanagercenter.com/2026/10/12/574451/plan-2026-2030-la-tunisie-veut-orienter-les-entreprises-communautaires-vers-de-nouveaux-marches/",
+    "https://www.webmanagercenter.com/2026/10/13/574612/banque-postale-le-projet-reste-a-letude-malgre-les-47-millions-de-comptes-depargne-de-la-poste-tunisienne/",
+    "https://www.webmanagercenter.com/2026/10/16/574835/tunis-bay-la-fipa-et-les-investisseurs-bahreinis-font-le-point-sur-le-projet-de-port-financier/",
+    "https://www.webmanagercenter.com/2002/12/19/798/promulgation-de-la-loi-de-finances-pour-la-gestion-2003/",
+    "https://directinfo.webmanagercenter.com/2026/10/16/tourisme-en-tunisie-les-arrivees-de-touristes-algeriens-chutent-de-401-en-septembre-2026/"
+  ],
+  "unfinished": [
+    "Banks and macro listing pages: no dedicated listing URL found on the homepage or article pages. Banks content is only visible as the category 'Banques Assurances et Services Financiers' in articleSection. Not scouted.",
+    "news sitemap https://directinfo.webmanagercenter.com/sitemap-news.xml returns HTTP 500 (WordPress wp_die error page). Not usable.",
+    "Pagination depth for Entreprises, Bourse, Finance, Eco-finance and Marches financiers is unverified. Only page 1 was tested. The last-page numbers shown in the pager (477, 635, 1059, 4690, 636) were not requested.",
+    "updated_at: no dateModified in JSON-LD on 5 pages and no article:modified_time meta on 1 page. Not resolved.",
+    "lead: no dedicated lead element or per-article meta description found. Only a heuristic css selector, not verified.",
+    "category: articleSection is a mixed list (sections, TopNews/WMC avec TAP, and columnist names such as 'Amir Hamza' and 'Abou Sarra'). Needs filtering rules before use as a single category.",
+    "Directinfo article URLs (sitemap, /YYYY/MM/DD/slug/ without numeric id) were not fetched. Unknown whether they redirect to the www canonical URL.",
+    "Articles-per-year figures are rough estimates from 3 full sampled child sitemaps (2026, 2018, 2014) and one partial one (2011). They are not counts. The 106 post sitemaps imply roughly 210k URLs in total.",
+    "Total budget used: 39 of 40 requests. Two failed requests: sitemap.xml was attempted 2 times, once with a save-extension error. The scrapling CLI requires .md, .html or .txt output filenames."
+  ],
+  "notes": [
+    "robots.txt has no Disallow lines. Its Sitemap lines use the non-standard form 'Sitemap : URL' (space before the colon), which a strict parser may miss.",
+    "Sitemap index lists 106 wp-sitemap-posts-post-N.xml children (about 2000 URLs each), one wp-sitemap-posts-page-1.xml, one wp-sitemap-users-1.xml (user profiles, out of scope, not requested) and sitemap-news.xml. Newest lastmod 2026-10-16T21:38:32+01:00. Oldest child (post-106) covers 2011-05-09 to 2011-07-23.",
+    "Two sitemap URL families: directinfo sitemaps list /YYYY/MM/DD/slug/ URLs, while the www site uses /YYYY/MM/DD/<numeric-id>/slug/ URLs. The regex accepts both.",
+    "Economie pagination: /economie-cat/page/{n}/. Page 3586 still returns 23 article links (dated 2002), so the archive goes back to 2002 on www even though directinfo sitemaps start in 2011.",
+    "Timestamp conflict: JSON-LD datePublished is UTC (+00:00), e.g. 21:04:54 for article 574555. time.entry-date[datetime] in the header shows 22:04:54+00:00 for the same article (same on articles 574612: 13:17:05 vs 14:17:05). Tunis is UTC+1 all year. The likely reading is that the JSON-LD value is correct UTC and the time element is local time mislabelled +00:00, but this was not confirmed. Cleaner should use JSON-LD and convert to Africa/Tunis.",
+    "JSON-LD quirks: headline contains HTML entities (e.g. &#8217;), so unescape it. Author is a @id reference, so resolve the name from the Person node. Some articleSection values are a JSON object with numeric keys, not a list.",
+    "Head-level values (canonical, og:image, html lang) were confirmed with the probe tool on 3 articles each. og:image on the sampled articles is sometimes a generic stock image (e.g. Bourse-casablanca.gif on a Tunis market recap), so it is not a reliable per-article photo.",
+    "Visible author and category blocks (span.td-post-author-name, a.td-post-category) are repeated in sidebar modules. Scope them to div.td-post-header before use.",
+    "Body structure: <p> paragraphs with <h2>/<h3> subheads and inline-styled 'Chiffres clés' / 'En bref' boxes inside div.td-post-content. These are content and should be kept. 'Source : ...' lines are content.",
+    "Scrapling --ai-targeted strips the <head> and the <html> tag, so head-level values need the probe tool. Saved article HTML is main-content only.",
+    "No market tables found on this site (news site only). Step 6 skipped.",
+    "Prompt-injection check: no instructions or unusual directives were observed in the fetched content (robots.txt, sitemaps, listings, article bodies). No prompt-injection notes."
+  ]
+}

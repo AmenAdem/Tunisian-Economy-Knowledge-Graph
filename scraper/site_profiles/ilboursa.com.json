@@ -1,0 +1,142 @@
+{
+  "domain": "ilboursa.com",
+  "profile_version": 1,
+  "scouted_at": "2026-10-17",
+  "fetcher": "get",
+  "requests_used": 27,
+  "robots_disallow": ["/forums/post", "/forums/abus", "/users/login", "/docs/*"],
+  "sitemaps": ["https://www.ilboursa.com/sitemap", "https://www.ilboursa.com/sitemapnews"],
+  "news_sitemap": "https://www.ilboursa.com/sitemapnews",
+  "archive_oldest": null,
+  "articles_per_year_estimate": {},
+  "sections": [
+    {
+      "name": "economie (teaser, all news lives under /marches/)",
+      "url": "https://www.ilboursa.com/economie/",
+      "pagination": "none; shows about 7 teaser items, 'Voir +' links to /marches/actualites_bourse_tunis",
+      "max_page_seen": 1
+    },
+    {
+      "name": "bourse / actualites du marche (main news archive, 22 items per page)",
+      "url": "https://www.ilboursa.com/marches/actualites_bourse_tunis",
+      "pagination": "no page parameter found: ?page=2 returns the same page 1; archive is a date picker ('Voir les actualites a une autre date : Afficher'), parameter name unknown",
+      "max_page_seen": 1
+    },
+    {
+      "name": "secteur banques (company list per sector)",
+      "url": "https://www.ilboursa.com/marches/secteur/BT",
+      "pagination": "none; 13 companies in sector BANQUES",
+      "max_page_seen": 1
+    }
+  ],
+  "article_url_regex": "^https://www\\.ilboursa\\.com/marches/[^/?#]+_[0-9]{4,6}$",
+  "regex_test": {"tested": 321, "matched": 30, "false_positives": 0},
+  "fields": {
+    "title": {"source": "jsonld", "selector": "script[type=\"application/ld+json\"] -> headline", "attr": null, "verified": true, "samples": 5, "example": "Projet de Loi de Finances 2027 : Les mesures clés à retenir"},
+    "published_at": {"source": "jsonld", "selector": "script[type=\"application/ld+json\"] -> datePublished", "attr": null, "verified": true, "samples": 5, "example": "2026-10-16T19:15:10+02:00 (format ISO 8601 with offset; matches visible 'Publié le 16/10/26 19:15')"},
+    "updated_at": {"source": "jsonld", "selector": "script[type=\"application/ld+json\"] -> dateModified", "attr": null, "verified": false, "samples": 5, "example": "always identical to datePublished on all 5 pages; no visible 'modifié' text, so a real update time could not be confirmed"},
+    "author": {"source": "jsonld", "selector": "script[type=\"application/ld+json\"] -> author.name", "attr": null, "verified": false, "samples": 5, "example": "'Ilboursa' (generic publisher on all 5 pages, not a byline). Real bylines appear as plain text lines before 'Publié le', e.g. 'Omar EL Oudi' (ASSAD and STS articles) or 'Communiqué' (BT Euromoney article); no CSS selector identified for them"},
+    "category": {"source": "css", "selector": null, "attr": null, "verified": false, "samples": 0, "example": "no category element observed; only the URL path /marches/ is shared by every article"},
+    "tags": {"source": "meta", "selector": null, "attr": null, "verified": false, "samples": 0, "example": "no visible tags observed; news sitemap 'keywords' are generic site-wide strings ('Tunisie, bourse, actualité, économie, finance, maghreb, afrique') and were not checked on article pages"},
+    "lead": {"source": "jsonld", "selector": "script[type=\"application/ld+json\"] -> description", "attr": null, "verified": false, "samples": 1, "example": "L'Accumulateur Tunisien ASSAD a publié ses indicateurs d'activité du troisième trimestre 2026. (only checked on 1 article; on other articles the lead is the first paragraph of the 'article' element)"},
+    "body": {"source": "css", "selector": "article", "attr": null, "verified": true, "samples": 4, "example": "first paragraph of ASSAD article: 'L'Accumulateur Tunisien ASSAD a publié ses indicateurs d'activité du troisième trimestre 2026. Le fabricant de batteries...'. The article element includes the lead, the body, the 'Lire aussi' block, the byline and the 'Publié le' line, all of which must be stripped (see body_junk)"},
+    "image": {"source": "jsonld", "selector": "script[type=\"application/ld+json\"] -> image.url", "attr": null, "verified": false, "samples": 1, "example": "https://www.ilboursa.com/i/info/x/ASSAD0_7edd28bc-ce4e-4f0b-9968-89860b2b2075_x.jpg (checked on 1 article only)"},
+    "canonical_url": {"source": "css", "selector": "link[rel=\"canonical\"]", "attr": "href", "verified": false, "samples": 1, "example": "https://www.ilboursa.com/marches/assad-preserve-sa-marge-brute-au-dessus-de-40-malgre-le-recul-de-lexport_65014 (checked on 1 article only)"},
+    "lang": {"source": "meta", "selector": "html", "attr": "lang", "verified": false, "samples": 0, "example": "'fr' per <news:language> in sitemapnews (30 items); html lang attribute not checked"}
+  },
+  "date_format": "JSON-LD: ISO 8601 with offset YYYY-MM-DDTHH:MM:SS+HH:MM. Visible line: 'Publié le DD/MM/YY HH:MM' (2-digit year, 24h). Listing rows: 'DD/MM/YYYY HH:MM'. The offset label is unreliable (see notes)",
+  "timezone": "Africa/Tunis",
+  "languages_seen": ["fr"],
+  "body_junk": [
+    {"selector_or_pattern": "regex: ^\\s*(▐\\s*)?Lire aussi\\s*:\\s*$ plus the following related-headline link line (the block is inside the 'article' element)", "what": "'Lire aussi' related-article block", "example": "▐ Lire aussi : followed by a link 'PLF 2027 : Pas d'impôts nouveaux...' (ASSAD article, STS article)"},
+    {"selector_or_pattern": "regex: ^Publié le \\d{2}/\\d{2}/\\d{2} \\d{2}:\\d{2}$", "what": "publication date line at the end of the body (use as fallback for published_at)", "example": "Publié le 16/10/26 18:52"},
+    {"selector_or_pattern": "short plain-text line immediately before the 'Publié le' line (byline), e.g. regex: ^[A-ZÀ-Ý][A-Za-zÀ-ÿ' -]{2,40}$ followed by the Publié le line, or literal 'Communiqué'", "what": "author or 'Communiqué' signature line", "example": "Omar EL Oudi / Communiqué"},
+    {"selector_or_pattern": "text block starting 'ACTUALITES RELATIVES' followed by date + link rows (outside the 'article' element; remove if the body is taken from a wider container)", "what": "related news sidebar", "example": "ACTUALITES RELATIVES / 16/10/2026 / [Accord franco-allemand ...]"},
+    {"selector_or_pattern": "text regex: ^TUNINDEX\\s+[\\d ,.]+\\s*-?[\\d,.]+%$ (ticker widget next to the date line; outside the 'article' element)", "what": "TUNINDEX ticker widget", "example": "TUNINDEX 18638,99 -0,36%"},
+    {"selector_or_pattern": "footer text 'WE ARE SOCIAL' and social icon links (outside the 'article' element)", "what": "social follow block", "example": "WE ARE SOCIAL / facebook, twitter, linkedin, youtube icons"}
+  ],
+  "market_tables": [
+    {
+      "page": "A-Z quotes list, all BVMT companies and indices (90 Tunis rows); this is the company list",
+      "url_pattern": "https://www.ilboursa.com/marches/aaz",
+      "selector": "table tr; name cell a[href^='cotation_'] (ticker = href suffix). HTML selector not verified in the DOM, only the markdown table was observed",
+      "columns": ["Nom (link -> cotation_<TICKER>)", "Ouverture", "+Haut", "+Bas", "Volume (titres)", "Volume (DT)", "Dernier", "Variation"],
+      "number_format": "prices with dot decimal and no thousands separator (5.95, 18710.31); volumes with spaces (2 453 703) or none (45734545680); variation as 0.00%",
+      "units": "price TND (inferred, not stated); volume in shares; Volume (DT) in TND; variation in %",
+      "update_frequency": "intraday during trading sessions (exact interval not stated); sitemap changefreq daily"
+    },
+    {
+      "page": "Palmares (gainers, losers, volumes)",
+      "url_pattern": "https://www.ilboursa.com/marches/palmares",
+      "selector": "table; name cell a[href^='cotation_']. HTML selector not verified",
+      "columns": ["Nom", "Haut", "Bas", "Dernier", "Volume", "Variation jour"],
+      "number_format": "comma decimal (9,78), volume with spaces (1 820), variation 3,95%",
+      "units": "TND; shares; %",
+      "update_frequency": "intraday during sessions (not stated)"
+    },
+    {
+      "page": "Company quote sheet (one per ticker); also gives ISIN and ticker",
+      "url_pattern": "https://www.ilboursa.com/marches/cotation_{TICKER}  (e.g. cotation_BT)",
+      "selector": "identity line matching regex 'ISIN : (TN[A-Z0-9]{10}) - Ticker : ([A-Z0-9]+)' (BT example: ISIN : TN0002200053 - Ticker : BT); price block as label/value pairs (COURS, OUVERTURE, + HAUT, CLOTURE VEILLE, + BAS, VOLUME, VOLATILITE, CAPITAL ECHANGE, VALORISATION); history table under 'HISTORIQUE DU TITRE'; dividends table under 'DERNIERS DIVIDENDES'",
+      "columns": ["history rows: period | Plus Haut | Plus bas | Variation (1 semaine ... 10 ans)", "dividends: Année | Montant | Rendement"],
+      "number_format": "comma decimal (8,73), volume with spaces (22 147), VALORISATION as '2357 M' (millions TND)",
+      "units": "TND; % for variations; VALORISATION in millions",
+      "update_frequency": "intraday during sessions (not stated)"
+    },
+    {
+      "page": "Index quote sheet (TUNINDEX, same template as company sheet)",
+      "url_pattern": "https://www.ilboursa.com/marches/cotation_PX1",
+      "selector": "same as company sheet; ISIN line 'ISIN : TN0009050014 - Ticker : PX1'",
+      "columns": ["same as company sheet; the ticker PX1 is named TUNINDEX on the A-Z list"],
+      "number_format": "dot decimal on the A-Z list (18638.99); comma on the sheet (not verified)",
+      "units": "index points; % variation",
+      "update_frequency": "intraday during sessions (not stated)"
+    },
+    {
+      "page": "Sector page, lists the companies of the sector of one ticker (sector name appears in 'appartient au secteur X')",
+      "url_pattern": "https://www.ilboursa.com/marches/secteur/{TICKER}  (e.g. secteur/BT -> BANQUES)",
+      "selector": "table; name cell a[href^='/marches/cotation_']. HTML selector not verified",
+      "columns": ["Nom", "Ouverture", "+Haut", "+Bas", "Volume", "Dernier", "Variation jour", "Variation 1er janvier"],
+      "number_format": "price dot decimal (87.28) but 'Variation 1er janvier' uses comma (+74,56%); mixed within one table",
+      "units": "TND; %",
+      "update_frequency": "intraday during sessions (not stated)"
+    }
+  ],
+  "company_list_url": "https://www.ilboursa.com/marches/aaz",
+  "sample_urls": [
+    "https://www.ilboursa.com/marches/projet-de-loi-de-finances-2027-les-mesures-cles-a-retenir_65016",
+    "https://www.ilboursa.com/marches/assad-preserve-sa-marge-brute-au-dessus-de-40-malgre-le-recul-de-lexport_65014",
+    "https://www.ilboursa.com/marches/banque-de-tunisie-une-annee-2025-de-resilience-de-performance-et-de-transformation-decisive_61379",
+    "https://www.ilboursa.com/marches/la-banque-de-tunisie-distinguee-par-euromoney-best-transaction-bank-award-2025_58569",
+    "https://www.ilboursa.com/marches/la-societe-de-transport-du-sahel-double-ses-pertes-en-2021-a-plus-de-11-millions-de-dinars_64898",
+    "https://www.ilboursa.com/marches/aaz",
+    "https://www.ilboursa.com/marches/palmares",
+    "https://www.ilboursa.com/marches/cotation_BT",
+    "https://www.ilboursa.com/marches/cotation_PX1",
+    "https://www.ilboursa.com/marches/secteur/BT"
+  ],
+  "unfinished": [
+    "ISIN per company: only BT (cotation_BT) and PX1 were read. The other ~88 company sheets were not fetched (request budget). The A-Z list has no ISIN column.",
+    "Sector per company: only BT was read (via secteur/BT). Other tickers need one secteur/<TICKER> request each, or the sector dropdown on /marches/secteurs (the sector-to-URL pattern was not determined).",
+    "Section listings for finance, companies, banks, macro and national economy: none found in the nav; every article is under /marches/<slug>_<id>. Not scouted as separate sections.",
+    "Archive pagination: the date-picker parameter was not identified (?page=2 is ignored), so max_page_seen for the archive is only 1 and the history depth is unknown.",
+    "archive_oldest and articles_per_year_estimate: unknown. There are no child sitemaps (sitemap is a single urlset) and sitemapnews only lists 30 items from 2026-10-13 to 2026-10-16.",
+    "Fields with fewer than 3 verified samples: updated_at, author, category, tags, lead, image, canonical_url, lang.",
+    "No HTML selectors were verified for the market tables (only the markdown output of --ai-targeted was checked). Quote update frequency is not stated on the pages.",
+    "Not scouted (out of scope or budget): /afrique/, /lifestyle/, /startup/, /opcvm/, /ar (Arabic), /marches/news_valeur?s=<T> per-company news list, /marches/graph/<T>.",
+    "Body junk: no ads, newsletter boxes, share buttons, photo credits or embedded tweets were observed inside the 'article' element of the 5 articles. Their selectors are unknown."
+  ],
+  "notes": [
+    "Request 9 was /listes/displaylist (listed in the site's nav as Liste de valeurs). It returned a member registration/login form, which the rules forbid requesting. The page was not used, and it is recorded here as a rule slip.",
+    "The 'sitemap' URL is a single urlset of 291 URLs (no sitemap index). It contains /forums/displaynewthread, which is excluded and was not requested. There are no article URLs in it; articles appear only in sitemapnews.",
+    "robots.txt also contains blanket disallows for named crawlers (magpie-crawler, MJ12bot, SemrushBot, etc.). They do not apply to '*'.",
+    "The JSON-LD offset is inconsistent: +01:00 on 2025-12-22 but +02:00 on 2026-04-29 and 2026-10-16/13. Tunisia is UTC+1 year-round. The wall-clock time matches the visible 'Publié le' line, so parse the wall clock as Africa/Tunis and ignore the offset. The sitemapnews dates end in 'Z' but also match the wall clock (19:15:10Z is displayed as 19:15), so they are not real UTC.",
+    "The probe output prints '+' as '&#x2B;' (HTML entity artifact of the probe). The raw value is '+'.",
+    "Article IDs are monotonic: 64898 (13/10/2026) to 65016 (16/10/2026). They can serve as a recency key. Article IDs are shared with other content, so they cannot be used to count articles.",
+    "Byline in the visible text (e.g. 'Omar EL Oudi') differs from the JSON-LD author ('Ilboursa'). Use the visible line if authorship matters.",
+    "Gazetteer ticker mismatches (display name -> href ticker): SYPHAX AIRLINES -> SPHAX, TUNINDEX -> PX1, TAWASOL -> TGH, TELNET HOLDING -> TLNET, TUNISIE VALEURS -> TVAL, UNIMED -> UMED, AETECH -> AETEC, TUNISIE LEASING & FACTORING -> TLS, TUNISAIR -> TAIR, TUNISIAN BOND INDEX -> TBIDX.",
+    "The pages show a countdown ('La bourse de Tunis Ouvre dans 47h54min') and sector/company news blocks. Those are not body content.",
+    "Possible prompt injection: none observed in the fetched pages.",
+    "Fetcher: all pages were read with 'get' with --ai-targeted. The probe tool (impersonate=chrome) was used for head-level JSON-LD and og/canonical checks."
+  ]
+}
