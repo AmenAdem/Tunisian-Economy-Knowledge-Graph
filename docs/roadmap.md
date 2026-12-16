@@ -30,6 +30,25 @@ This builds on `docs/plan-data-rebuild.md` (2026-10-17), which remains the recor
   - The gold set is split into labels (`eval/gold.jsonl`, committed) and article text (`eval/gold_text.jsonl`, local only).
   - Catch-up crawls started for all three sources.
   - Build and CI, plus the first Phase 1 fixes, are handed to subagents, with review before merge.
+- **2026-12-17, Phase 1, first round.** Four subagents did the work; each change was reviewed, sent back once where needed, and then merged.
+  - **Graph:**
+    - `clean.py` alone decides article ids. ABOUT links to a missing article went from 7 to 0 on the October data.
+    - Every ilboursa snapshot is kept: ownership and role edges are keyed by date.
+    - Company financials are per-company `FinancialPeriod` nodes: 433 `HAS_FINANCIALS` edges replace 1,874 `REPORTS` edges into shared hubs.
+  - **Cleaner:**
+    - a stricter byline rule;
+    - empty `category`/`tags` stored as null (1,269 records);
+    - the normalization policy documented in `scraper/README.md`.
+  - **Daily run:** `make daily` writes a manifest per run and has per-step timeouts and a run lock. The launchd template is in `ops/`, not installed.
+  - **Build and CI:**
+    - uv projects and locks, pinned to Python 3.12;
+    - lazy LLM SDK imports;
+    - a hidden-payload guard (whitespace runs, long lines, invisible and bidi Unicode);
+    - GitHub Actions with SHA-pinned actions.
+  - **Still open in Phase 1:**
+    - re-audit businessnews and ilboursa after the catch-up crawl;
+    - turn on the daily schedule;
+    - back up the raw corpus off this machine.
 
 ## 0. Security incident (July 2026), resolved in Phase 0
 
