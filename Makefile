@@ -192,3 +192,23 @@ init:
 
 daily:
 	scraper/.venv/bin/python scripts/daily.py
+
+# v2 pipeline checks (same commands as CI, see .github/workflows/ci.yml)
+V2_LINT = backend/ontology_v2.py backend/ingestion/ilboursa_loader.py backend/ingestion/articles_loader.py \
+	backend/extraction/gazetteer.py backend/extraction/article_extractor.py backend/llm \
+	scripts scraper/*.py scraper/tools/probe.py \
+	tests/test_ilboursa_loader.py tests/test_gazetteer.py tests/test_article_extractor.py \
+	tests/test_evaluate.py tests/test_llm.py tests/test_check_hidden_payload.py
+
+.PHONY: test-v2 lint guard
+test-v2:
+	uv run --extra claude --extra ollama pytest -o addopts="" tests/test_ilboursa_loader.py tests/test_gazetteer.py \
+		tests/test_article_extractor.py tests/test_evaluate.py tests/test_llm.py tests/test_check_hidden_payload.py
+	cd scraper && uv sync --frozen
+	for t in clean ilboursa businessnews webmanagercenter; do scraper/.venv/bin/python scraper/test_$$t.py || exit 1; done
+
+lint:
+	uv run ruff check $(V2_LINT)
+
+guard:
+	python3 scripts/check_hidden_payload.py

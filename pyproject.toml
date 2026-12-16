@@ -62,6 +62,8 @@ include = '\.pyi?$'
 [tool.ruff]
 line-length = 88
 target-version = "py311"
+# scraper/ modules import each other as top-level names, so treat them as first-party
+src = [".", "scraper"]
 
 [tool.ruff.lint]
 select = [
