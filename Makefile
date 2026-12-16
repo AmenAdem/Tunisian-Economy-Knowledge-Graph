@@ -212,3 +212,9 @@ lint:
 
 guard:
 	python3 scripts/check_hidden_payload.py
+
+# Neo4j write test. It wipes the whole graph, so point it at a throwaway instance, never your dev graph.
+# Needs NEO4J_TEST_URI (e.g. bolt://localhost:7687) and usually NEO4J_TEST_USER / NEO4J_TEST_PASSWORD; without the URI the tests skip.
+.PHONY: test-graph
+test-graph:
+	uv run --no-sync pytest -o addopts="" tests/test_kg_project_neo4j.py
