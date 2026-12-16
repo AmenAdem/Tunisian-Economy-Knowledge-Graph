@@ -204,8 +204,8 @@ V2_LINT = backend/ontology_v2.py backend/ingestion/ilboursa_loader.py backend/in
 test-v2:
 	uv run --extra claude --extra ollama pytest -o addopts="" tests/test_ilboursa_loader.py tests/test_gazetteer.py \
 		tests/test_article_extractor.py tests/test_evaluate.py tests/test_llm.py tests/test_check_hidden_payload.py
-	cd scraper && uv sync --frozen
-	for t in clean ilboursa businessnews webmanagercenter; do scraper/.venv/bin/python scraper/test_$$t.py || exit 1; done
+	@test -x scraper/.venv/bin/python || { echo "scraper/.venv is missing: run 'cd scraper && uv sync --frozen --extra all'"; exit 1; }
+	for t in scraper/test_*.py; do scraper/.venv/bin/python $$t || exit 1; done
 
 lint:
 	uv run ruff check $(V2_LINT)

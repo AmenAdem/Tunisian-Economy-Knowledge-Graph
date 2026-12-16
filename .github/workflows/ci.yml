@@ -47,6 +47,6 @@ jobs:
       # From the repo root: the scripts import their sibling modules
       - name: Scraper tests
         run: |
-          for t in clean ilboursa businessnews webmanagercenter; do
-            scraper/.venv/bin/python scraper/test_$t.py
+          for t in scraper/test_*.py; do
+            scraper/.venv/bin/python "$t"
           done
