@@ -104,3 +104,6 @@ scraper/crawl/
 
 # graphify output
 graphify-out/
+
+# Gold-set article text: copyrighted, rebuilt locally (scripts/gold_sample.py --text)
+eval/gold_text.jsonl
