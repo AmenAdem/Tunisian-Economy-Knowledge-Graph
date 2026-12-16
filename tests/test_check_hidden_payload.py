@@ -68,3 +68,33 @@ def test_large_config_file_fails(tmp_path):
 
 def test_binary_files_are_skipped(tmp_path):
     assert run(tmp_path, {"x.db": b"\0" + b" " * 500 + b"\n"}).returncode == 0
+
+
+def test_bidi_override_in_js_string_fails(tmp_path):
+    r = run(tmp_path, {"a.js": 'const s = "user\u202Eadmin";\n'})
+    assert r.returncode == 1 and "a.js:1: bidi control U+202E" in r.stdout
+
+
+def test_variation_selector_run_in_py_fails(tmp_path):
+    r = run(tmp_path, {"a.py": "x = 'a" + "\U000e0101" * 5 + "'\n"})
+    assert r.returncode == 1 and "a.py:1: invisible character U+E0101" in r.stdout
+
+
+@pytest.mark.parametrize("ch", ["\u200B", "\u2060", "\uFE0F", "\U000e0041"])
+def test_other_invisible_characters_fail(tmp_path, ch):
+    assert run(tmp_path, {"a.py": f"x = 1{ch}\n"}).returncode == 1
+
+
+def test_bom_at_file_start_passes_but_not_later(tmp_path):
+    assert run(tmp_path, {"a.py": "\uFEFFx = 1\n"}).returncode == 0
+    r = run(tmp_path, {"b.py": "x = 1\n\uFEFFy = 2\n"})
+    assert r.returncode == 1 and "b.py:2: invisible character U+FEFF" in r.stdout
+
+
+def test_direction_marks_allowed_in_data_files(tmp_path):
+    files = {"n.md": "\u202Bم\u202C\n", "d.json": '{"a": "‏"}\n'}
+    assert run(tmp_path, files).returncode == 0
+
+
+def test_emoji_variation_selector_after_symbol_is_allowed(tmp_path):
+    assert run(tmp_path, {"a.sh": 'echo "⚠\uFE0F  done"\n'}).returncode == 0
