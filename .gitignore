@@ -111,3 +111,6 @@ eval/gold_text.jsonl
 # Daily run manifests and logs
 data/runs/
 logs/daily/
+
+# uv
+.venv/
