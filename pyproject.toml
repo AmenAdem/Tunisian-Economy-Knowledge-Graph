@@ -2,7 +2,7 @@
 name = "tunisian-economy-kg"
 version = "0.2.0"
 description = "Knowledge graph of the Tunisian economy built from scraped news"
-requires-python = ">=3.11"
+requires-python = ">=3.11,<3.13"  # pydantic 2.5 (pinned by the legacy stack) has no wheels for 3.13+
 # Only what the v2 modules import at runtime (config, ontology_v2, loaders,
 # gazetteer, extractor, llm base/openrouter, scripts).
 dependencies = [
