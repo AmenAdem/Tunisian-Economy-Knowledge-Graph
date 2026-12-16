@@ -2,7 +2,16 @@
 
 from collections import Counter
 
-from clean import canonical_url, clean_article, dedup, detect_lang, norm, strip_junk, to_tunis
+from clean import (
+    canonical_url,
+    clean_article,
+    dedup,
+    detect_lang,
+    norm,
+    par_byline,
+    strip_junk,
+    to_tunis,
+)
 
 # --- dates: ilboursa wall clock is Tunis time whatever the offset says; others are real UTC ---
 assert to_tunis("2026-10-16T19:15:10+02:00", "ilboursa") == "2026-10-16T19:15:10+01:00"
@@ -109,3 +118,41 @@ assert strip_junk(["À lire les chiffres, la BCT s'inquiète."])[0] == ["À lire
 print("ok businessnews junk")
 assert strip_junk(["Texte.", "I.N.", "*Photo d'illustrtaion", "Images : Business News", "N.J", "N.J"])[0] == ["Texte."]
 print("ok businessnews junk 2")
+
+# inline "Par <name>" bylines: shapes seen in the 2026-10-17 data (title, particles, job title, last paragraph)
+for line, name in [("Par Hakim CHERIF", "Hakim CHERIF"), ("Par Dr. Anis Wahabi", "Dr. Anis Wahabi"),
+                   ("Par Dr Abdelbasset Sammari", "Dr Abdelbasset Sammari"),
+                   ("Par Mohamed Salah Ben Ammar", "Mohamed Salah Ben Ammar"),
+                   ("Par Amin Ben Khaled, avocat au barreau de Tunis", "Amin Ben Khaled"),
+                   ("**Par Omar Besbes**", "Omar Besbes"), ("Par Sofiène WERIEMI", "Sofiène WERIEMI")]:
+    assert par_byline(line) == name, (line, par_byline(line))
+# ordinary sentences are never bylines
+for line in ["Par ailleurs, la BCT a relevé son taux.", "Par rapport à 2025, les ventes reculent.",
+             "Par conséquent, le dinar baisse.", "Par décision du ministre, la mesure est suspendue.",
+             "Par Rapport à 2025", "Par Ailleurs", "Par un logiciel qui remplace une tâche.",
+             "Par Mohamed Salah Ben Ammar Ali Hassan Saïd", "Hakim CHERIF", "Par Hakim CHERIF a annoncé hier que."]:
+    assert par_byline(line) is None, line
+body, byline, _ = strip_junk(["Lead.", "Par Dr. Anis Wahabi", "Suite.", "Par ailleurs, la BCT agit."])
+assert body == ["Lead.", "Suite.", "Par ailleurs, la BCT agit."] and byline == "Dr. Anis Wahabi", (body, byline)
+body, byline, _ = strip_junk(["Texte.", "Suite.", "Fin.", "Par Abdelbasset Sammari"])  # closing byline
+assert body == ["Texte.", "Suite.", "Fin."] and byline == "Abdelbasset Sammari"
+body, byline, _ = strip_junk(["Un.", "Deux.", "Trois.", "Par Hakim CHERIF", "Fin."])  # mid-article: not a byline position
+assert byline is None and "Par Hakim CHERIF" in body
+r = clean_article({"url": "u", "html": "<p>Lead.</p><p>Par Omar Besbes</p><p>Texte.</p>"}, "ilboursa")
+assert r["author"] == "Omar Besbes" and r["body_text"] == "Lead.\n\nTexte."
+r = clean_article({"url": "u", "author": "Nadya Daoud", "html": "<p>Par Ridha Zahrouni</p><p>Texte.</p>"}, "businessnews")
+assert r["author"] == "Nadya Daoud" and r["body_text"] == "Texte."  # a page author wins; the byline is still dropped
+print("ok inline bylines")
+
+# empty category/tags are null, filled ones stay lists
+r = clean_article({"url": "u", "category": [], "tags": None, "html": "<p>x</p>"}, "ilboursa")
+assert r["category"] is None and r["tags"] is None
+r = clean_article({"url": "u", "category": "", "tags": {}, "html": "<p>x</p>"}, "webmanagercenter")
+assert r["category"] is None and r["tags"] is None
+r = clean_article({"url": "u", "category": ["A", " "], "tags": "x, y", "html": "<p>x</p>"}, "businessnews")
+assert r["category"] == ["A"] and r["tags"] == ["x", "y"]
+print("ok null lists")
+
+# apostrophe/quote policy: typographic -> ASCII, guillemets kept
+assert norm("l’État “x” ‘y’ « z »") == "l'État \"x\" 'y' « z »"
+print("ok quote policy")

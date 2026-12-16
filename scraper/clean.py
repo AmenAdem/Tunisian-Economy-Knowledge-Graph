@@ -5,6 +5,14 @@ plus scraper/data/clean/ilboursa_companies.jsonl (ilboursa non-article records, 
 
 Junk patterns come from scraper/site_profiles/<domain>.json "body_junk". They are applied to every
 source: each one only fires on text that is junk wherever it appears.
+
+Text normalization (norm): HTML entities are unescaped (twice), text is NFC, whitespace is collapsed, typographic
+apostrophes and quotes become ASCII (' and "), and zero-width characters and soft hyphens are removed. French
+guillemets are kept. This is deliberate: the gazetteer, dedup keys and title matching must see one spelling of
+"L'Etat", whatever the site typed. Compare cleaned text with apostrophes folded (see scraper/README.md).
+
+Empty `category` and `tags` are stored as null, never []. An inline "Par <name>" byline paragraph (first three or
+last paragraph) is dropped from the body and fills `author` when the page gave none.
 """
 
 import difflib
@@ -119,7 +127,19 @@ DROP = re.compile(
     r"|La suite de l'article sur\s*:.*"
     r"|\[?Télécharger\b.*|\[Retour au Kiosque\].*|Accès : kiosque WMC.*|https://www\.webmanagercenter\.com/kiosque/\S*)$"  # WMC kiosque block
 )
-PAR = re.compile(r"^\**\s*Par\s+([A-ZÀ-Ý][^.\n]{1,60}?)\s*\**$")  # standalone "Par Hakim CHERIF" byline paragraph
+# Standalone "Par Hakim CHERIF" byline paragraph: "Par", an optional title, then 1-4 capitalised words (lowercase
+# particles allowed between them), optionally ", job title". Ordinary sentences ("Par ailleurs, ...", "Par rapport
+# à ...", "Par décision du ...") fail on the lowercase word or on the length.
+_CAP = r"[A-ZÀ-Ý][A-Za-zÀ-ÿ'-]*"
+PAR = re.compile(rf"^\**\s*Par\s+((?:(?:Dr|Pr|Me)\.?\s+)?{_CAP}(?:\s+(?:(?:de|du|el|al|ben|bin|ibn|d')\s*)?{_CAP}){{0,3}})"
+                 rf"\s*(?:,\s[^\n]{{1,60}})?\**$")
+NOT_NAMES = {"Ailleurs", "Rapport", "Conséquent", "Exemple", "Contre", "Contraste", "Ici", "Là", "Le", "La", "Les", "Un", "Une"}
+
+
+def par_byline(p: str) -> str | None:
+    """The author name when paragraph p is only a 'Par <name>' byline, else None."""
+    m = PAR.match(p)
+    return m.group(1) if m and m.group(1).split()[0] not in NOT_NAMES else None
 INITIALS = re.compile(r"^[A-ZÉ](?:\.[A-ZÉ]){0,3}\.?$")  # businessnews sign-off: M.B.Z, N.J., I.N.
 
 
@@ -142,8 +162,8 @@ def strip_junk(paras: list[str]) -> tuple[list[str], str | None, str | None]:
             continue
         if DROP.match(p) or INITIALS.match(p):  # a paragraph of bare initials is a sign-off, sometimes doubled
             continue
-        if m := PAR.match(p):
-            byline = byline or m.group(1)
+        if len(out) < 3 and (name := par_byline(p)):  # bylines sit after at most a lead or two (see audits)
+            byline = byline or name
             continue
         if p == "«":  # stray quote glyph on its own line: join with neighbours
             open_quote = True
@@ -154,6 +174,9 @@ def strip_junk(paras: list[str]) -> tuple[list[str], str | None, str | None]:
             continue
         out.append("« " + p if open_quote else p)
         open_quote = False
+    if out and (name := par_byline(out[-1])):  # byline closing the article (webmanagercenter columns)
+        byline = byline or name
+        out.pop()
     return out, byline, published
 
 
@@ -232,8 +255,8 @@ def clean_article(r: dict, source: str, version=None) -> dict | None:
         "title": norm(r.get("title")),
         "published_at": to_tunis(r.get("published_at"), source) or to_tunis(published_line, source),
         "author": norm(r.get("author")) or byline,
-        "category": as_list(r.get("category")),
-        "tags": as_list(r.get("tags")),
+        "category": as_list(r.get("category")) or None,  # null, not [], when the page has none
+        "tags": as_list(r.get("tags")) or None,
         "lang": lang,
         "lead": body[0],
         "body_text": body_text,
