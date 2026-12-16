@@ -2,7 +2,6 @@
 Claude LLM client (official Anthropic SDK).
 """
 
-from typing import Optional
 
 import anthropic
 from loguru import logger
@@ -15,7 +14,7 @@ class ClaudeClient(BaseLLMClient):
 
     def __init__(
         self,
-        api_key: Optional[str] = None,
+        api_key: str | None = None,
         model: str = "claude-sonnet-5-5",
         timeout: int = 120,
         max_retries: int = 3,
@@ -30,7 +29,7 @@ class ClaudeClient(BaseLLMClient):
     def complete(
         self,
         prompt: str,
-        system_prompt: Optional[str] = None,
+        system_prompt: str | None = None,
         temperature: float = 0.1,
         max_tokens: int = 2000,
         **kwargs

@@ -76,7 +76,7 @@ def parse_financials(response: Response) -> dict[str, dict[str, float | None]]:
         if cells:
             # label first; growth rows have one fewer value, so align values to the right
             values = cells[1:]
-            rows[cells[0]] = dict(zip(years[len(years) - len(values):], map(num, values)))
+            rows[cells[0]] = dict(zip(years[len(years) - len(values):], map(num, values), strict=False))
     return rows
 
 

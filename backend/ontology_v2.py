@@ -10,12 +10,12 @@ Replaces backend/ontology.py once extraction is ported to it (Phase 5).
 
 import re
 import unicodedata
-from enum import Enum
+from enum import StrEnum
 
 from pydantic import BaseModel, Field
 
 
-class Label(str, Enum):
+class Label(StrEnum):
     COMPANY = "Company"
     BANK = "Bank"  # with Company
     INSURER = "Insurer"  # with Company
@@ -29,7 +29,7 @@ class Label(str, Enum):
     ARTICLE = "Article"
 
 
-class Rel(str, Enum):
+class Rel(StrEnum):
     MENTIONS = "MENTIONS"  # Article -> Entity
     ABOUT = "ABOUT"  # Article -> main subject
     HOLDS_ROLE_AT = "HOLDS_ROLE_AT"  # Person -> Company {role}

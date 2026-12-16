@@ -10,7 +10,7 @@ import json
 import re
 import unicodedata
 from bisect import bisect_right
-from functools import lru_cache
+from functools import cache, lru_cache
 from pathlib import Path
 
 GAZETTEER = Path(__file__).resolve().parents[1] / "registry" / "gazetteer.json"
@@ -30,7 +30,7 @@ def load(companies: list[dict], path: Path = GAZETTEER) -> tuple[dict[str, list[
     return entities, set(g["ambiguous"])
 
 
-@lru_cache(maxsize=None)
+@cache
 def _fold_char(ch: str) -> str:
     f = unicodedata.normalize("NFKD", ch).encode("ascii", "ignore").decode().lower()[:1]
     return f if f.isalnum() else " "

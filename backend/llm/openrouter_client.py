@@ -4,8 +4,6 @@ OpenRouter LLM client.
 Supports multiple models through OpenRouter API including free models.
 """
 
-import time
-from typing import Dict, Optional
 
 import requests
 from loguru import logger
@@ -59,7 +57,7 @@ class OpenRouterClient(BaseLLMClient):
     def complete(
         self,
         prompt: str,
-        system_prompt: Optional[str] = None,
+        system_prompt: str | None = None,
         temperature: float = 0.1,
         max_tokens: int = 2000,
         **kwargs
@@ -107,7 +105,7 @@ class OpenRouterClient(BaseLLMClient):
                 start_time = time.time()
 
                 logger.debug(f"OpenRouter request attempt {attempt + 1}/{self.max_retries}")
-                logger.trace(f"📤 OpenRouter Request:")
+                logger.trace("📤 OpenRouter Request:")
                 logger.trace(f"  Model: {self.model}")
                 logger.trace(f"  Temperature: {temperature}")
                 logger.trace(f"  Max Tokens: {max_tokens}")
@@ -183,7 +181,7 @@ class OpenRouterClient(BaseLLMClient):
         # Should not reach here, but just in case
         raise last_error if last_error else Exception("OpenRouter request failed")
 
-    def complete_json(self, *args, **kwargs) -> Dict:
+    def complete_json(self, *args, **kwargs) -> dict:
         """JSON completion, asking the server for JSON mode."""
         kwargs.setdefault("response_format", {"type": "json_object"})
         return super().complete_json(*args, **kwargs)

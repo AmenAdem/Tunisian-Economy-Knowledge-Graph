@@ -2,7 +2,6 @@
 Ollama LLM client (backward compatibility).
 """
 
-from typing import Optional
 
 import ollama
 from loguru import logger
@@ -32,7 +31,7 @@ class OllamaClient(BaseLLMClient):
     def complete(
         self,
         prompt: str,
-        system_prompt: Optional[str] = None,
+        system_prompt: str | None = None,
         temperature: float = 0.1,
         max_tokens: int = 2000,
         **kwargs
@@ -48,7 +47,7 @@ class OllamaClient(BaseLLMClient):
 
         messages.append({"role": "user", "content": prompt})
 
-        logger.trace(f"📤 Ollama Request:")
+        logger.trace("📤 Ollama Request:")
         logger.trace(f"  Model: {self.model}")
         logger.trace(f"  Temperature: {temperature}")
         logger.trace(f"  Max Tokens: {max_tokens}")

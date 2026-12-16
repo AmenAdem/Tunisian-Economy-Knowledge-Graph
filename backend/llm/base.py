@@ -4,7 +4,6 @@ Base LLM client interface.
 
 import json
 from abc import ABC, abstractmethod
-from typing import Dict, Optional, Type
 
 from loguru import logger
 from pydantic import BaseModel, ValidationError
@@ -33,7 +32,7 @@ class BaseLLMClient(ABC):
     def complete(
         self,
         prompt: str,
-        system_prompt: Optional[str] = None,
+        system_prompt: str | None = None,
         temperature: float = 0.1,
         max_tokens: int = 2000,
         **kwargs
@@ -56,12 +55,12 @@ class BaseLLMClient(ABC):
     def complete_json(
         self,
         prompt: str,
-        system_prompt: Optional[str] = None,
+        system_prompt: str | None = None,
         temperature: float = 0.1,
         max_tokens: int = 2000,
-        schema: Optional[Type[BaseModel]] = None,
+        schema: type[BaseModel] | None = None,
         **kwargs
-    ) -> Dict:
+    ) -> dict:
         """
         Generate a JSON completion, validated against `schema` if given.
 
