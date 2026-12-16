@@ -29,13 +29,13 @@ jobs:
           scripts scraper/*.py scraper/tools/probe.py
           tests/test_ilboursa_loader.py tests/test_gazetteer.py
           tests/test_article_extractor.py tests/test_evaluate.py
-          tests/test_llm.py tests/test_check_hidden_payload.py
+          tests/test_llm.py tests/test_check_hidden_payload.py tests/test_daily.py
       - name: Test
         run: >
           uv run --no-sync pytest -o addopts=""
           tests/test_ilboursa_loader.py tests/test_gazetteer.py
           tests/test_article_extractor.py tests/test_evaluate.py
-          tests/test_llm.py tests/test_check_hidden_payload.py
+          tests/test_llm.py tests/test_check_hidden_payload.py tests/test_daily.py
 
   scraper:
     runs-on: ubuntu-latest

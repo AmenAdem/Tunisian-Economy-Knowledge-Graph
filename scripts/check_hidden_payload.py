@@ -33,10 +33,7 @@ DATA_EXT = {".json", ".jsonl", ".md", ".lock"}
 # Explicit exemptions (path -> why). Keep this empty unless a real file needs it.
 EXEMPT: dict[str, str] = {}
 # Exempt from the invisible-character rule only.
-EXEMPT_INVISIBLE = {
-    # strips zero-width chars and BOM from scraped text, and spells them literally
-    "scraper/clean.py": "literal zero-width characters in a str.translate table",
-}
+EXEMPT_INVISIBLE: dict[str, str] = {}  # path -> why; keep empty (clean.py now uses escapes)
 
 
 def allowed_invisible(line: str, n: int, m: re.Match[str]) -> bool:
