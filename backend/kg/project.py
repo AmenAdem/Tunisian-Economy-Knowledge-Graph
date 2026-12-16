@@ -11,7 +11,7 @@ import sqlite3
 from collections import Counter, defaultdict
 from pathlib import Path
 
-from backend.ontology_v2 import Label, Rel
+from backend.ontology_v2 import Label, Rel, norm
 
 DB = Path("data/kg.db")
 KEPT = ("auto", "accepted")  # claim statuses that count
@@ -107,7 +107,8 @@ def project(conn: sqlite3.Connection) -> tuple[list[dict], list[dict], dict]:
             self_loops += 1
             continue
         c["s"], c["o"] = s, o
-        c["day"] = doc["as_of"] if doc.get("kind") == "company_page" and doc.get("as_of") else c["as_of"]
+        c["page"] = doc.get("kind") == "company_page" and bool(doc.get("as_of"))
+        c["day"] = doc["as_of"] if c["page"] else (c["as_of"] or (doc.get("published_at") or "")[:10] or None)
         claims.append(c)
 
     snap: dict[tuple, list[dict]] = defaultdict(list)
@@ -116,24 +117,37 @@ def project(conn: sqlite3.Connection) -> tuple[list[dict], list[dict], dict]:
         if c["predicate"] == Rel.OWNS_SHARES.value:
             snap[(c["s"], c["predicate"], c["o"], c["key"].partition("#")[2])].append(c)  # duplicate-holder index
         elif c["predicate"] == Rel.HOLDS_ROLE_AT.value:
-            snap[(c["s"], c["predicate"], c["o"], c["q"].get("role") or c["key"].rpartition("@")[0])].append(c)
+            snap[(c["s"], c["predicate"], c["o"], norm(c["q"].get("role") or c["key"].rpartition("@")[0]))].append(c)  # folded: case alone is not a role change
         else:
             plain[(c["s"], c["predicate"], c["o"], c["key"])].append(c)
 
     edges: list[dict] = []
     for (s, pred, o, ident), cs in snap.items():
+        # Only company_page snapshots can say a fact ended; article claims are point observations.
         by_day: dict[str, list[dict]] = defaultdict(list)
         for c in cs:
-            by_day[c["day"] or ""].append(c)
-        days = sorted(page_days.get(o, set()) | set(by_day))  # a claim's own day always counts
-        for r in _intervals(pred, days, by_day):
-            props = {"first_seen": r["first"], "last_seen": r["last"], "ended_before": r["ended_before"], "current": r["ended_before"] is None, **r["value"]}
-            if pred == Rel.HOLDS_ROLE_AT.value:
-                props["role"] = ident
-                key = f"{ident}@{r['first']}"
+            if c["page"]:
+                by_day[c["day"]].append(c)
+        runs = _intervals(pred, sorted(page_days.get(o, set()) | set(by_day)), by_day)
+        extra: dict[int, list[dict]] = defaultdict(list)
+        leftover = []
+        for c in (c for c in cs if not c["page"]):
+            day = c["day"]
+            hit = [i for i, r in enumerate(runs) if day and r["first"] <= day and (r["ended_before"] is None or day < r["ended_before"])]
+            if hit:
+                extra[hit[0]].append(c)
             else:
-                key = r["first"] + (f"#{ident}" if ident else "")
-            edges.append({"source": s, "rel": pred, "target": o, "key": key, "props": props | _lists(r["claims"])})
+                leftover.append(c)
+        for i, r in enumerate(runs):
+            newest = max(r["claims"], key=lambda c: (c["day"], c["id"]))
+            props = {"first_seen": r["first"], "last_seen": r["last"], "ended_before": r["ended_before"], "current": r["ended_before"] is None, **r["value"]}
+            edges.append(_snap_edge(s, pred, o, ident, props, newest, r["claims"] + extra[i]))
+        if leftover:  # unknown whether it still holds, so current is None
+            known = sorted(c["day"] for c in leftover if c["day"])
+            first, last = (known[0], known[-1]) if known else (None, None)
+            newest = max(leftover, key=lambda c: (c["day"] or "", c["id"]))
+            props = {"first_seen": first, "last_seen": last, "ended_before": None, "current": None, **_pick([_value(pred, c["q"]) for c in leftover])}
+            edges.append(_snap_edge(s, pred, o, ident, props, newest, leftover))
 
     for (s, pred, o, key), cs in plain.items():
         props: dict = {}
@@ -144,6 +158,16 @@ def project(conn: sqlite3.Connection) -> tuple[list[dict], list[dict], dict]:
     edges.sort(key=lambda e: (e["source"], e["rel"], e["target"], e["key"]))
     nodes = _nodes(entities, docs, edges)
     return nodes, edges, _stats(conn, entities, nodes, edges, self_loops)
+
+
+def _snap_edge(s: str, pred: str, o: str, ident: str, props: dict, newest: dict, cs: list[dict]) -> dict:
+    first = props["first_seen"] or ""
+    if pred == Rel.HOLDS_ROLE_AT.value:
+        props["role"] = newest["q"].get("role") or ident  # display form: the newest claim's raw role
+        key = f"{ident}@{first}"
+    else:
+        key = first + (f"#{ident}" if ident else "")
+    return {"source": s, "rel": pred, "target": o, "key": key, "props": props | _lists(cs)}
 
 
 def _lists(cs: list[dict]) -> dict:
@@ -179,7 +203,7 @@ def _stats(conn: sqlite3.Connection, entities: dict, nodes: list[dict], edges: l
         "review_queue": conn.execute("SELECT COUNT(*) FROM review_queue").fetchone()[0],
         "with_evidence": sum(bool(e["props"]["evidence"]) for e in edges) / n,
         "with_method": sum(bool(e["props"]["methods"]) for e in edges) / n,
-        "snapshot_facts": {"current": sum(e["props"]["current"] for e in snap), "ended": sum(not e["props"]["current"] for e in snap)},
+        "snapshot_facts": {"current": sum(e["props"]["current"] is True for e in snap), "ended": sum(e["props"]["current"] is False for e in snap), "unknown": sum(e["props"]["current"] is None for e in snap)},
         "self_loops_dropped": self_loops,
     }
 

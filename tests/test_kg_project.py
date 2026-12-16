@@ -117,8 +117,8 @@ def test_role_change_becomes_two_intervals(bte):
     assert (a["source"], a["props"]["ended_before"], a["props"]["current"]) == ("person:a", D2, False)
     assert (a["props"]["first_seen"], a["props"]["last_seen"]) == (D1, D1)
     assert (b["source"], b["props"]["ended_before"], b["props"]["current"], b["props"]["interim"]) == ("person:b", None, True, True)
-    assert b["key"] == f"{role_b}@{D2}"
-    assert stats["snapshot_facts"] == {"current": 1, "ended": 1}
+    assert b["key"] == f"directeur general par interim@{D2}"
+    assert stats["snapshot_facts"] == {"current": 1, "ended": 1, "unknown": 0}
 
 
 def test_unchanged_ownership_is_one_edge(bte):
@@ -222,3 +222,76 @@ def test_deterministic(bte):
     nodes, edges, _ = first
     assert nodes == sorted(nodes, key=lambda n: n["id"])
     assert edges == sorted(edges, key=lambda e: (e["source"], e["rel"], e["target"], e["key"]))
+
+
+def art_doc(c, did, published_at=None):
+    doc(c, did, kind="article", published_at=published_at)
+
+
+def test_article_claim_attaches_inside_interval(bte):
+    c = bte
+    claim(c, "person:a", "HOLDS_ROLE_AT", "ticker:BTE", "p1", key=f"DG@{D1}", q={"role": "DG"})
+    claim(c, "person:a", "HOLDS_ROLE_AT", "ticker:BTE", "p2", key=f"DG@{D2}", q={"role": "DG"})
+    art_doc(c, "a1", "2026-11-05T10:00:00")  # no claim as_of: dated by published_at
+    claim(c, "person:a", "HOLDS_ROLE_AT", "ticker:BTE", "a1", q={"role": "DG"}, evidence="art", method="llm:x", url="https://n/a1")
+    _, edges, _ = project(c)
+    (e,) = by_rel(edges, "HOLDS_ROLE_AT")
+    p = e["props"]
+    assert (p["first_seen"], p["last_seen"], p["current"]) == (D1, D2, True)
+    assert "art" in p["evidence"] and "llm:x" in p["methods"] and "https://n/a1" in p["sources"]
+
+
+def test_article_claim_outside_intervals_is_unknown(bte):
+    c = bte
+    claim(c, "person:a", "HOLDS_ROLE_AT", "ticker:BTE", "p1", key=f"DG@{D1}", q={"role": "DG"})
+    claim(c, "person:h", "OWNS_SHARES", "ticker:BTE", "p2", key=D2, q={"pct": 1})  # makes D2 a snapshot day where person:a is absent
+    for d in ("a1", "a2", "a3"):
+        art_doc(c, d)
+    claim(c, "person:b", "HOLDS_ROLE_AT", "ticker:BTE", "a1", q={"role": "Administrateur"}, as_of="2026-12-20")
+    claim(c, "person:b", "HOLDS_ROLE_AT", "ticker:BTE", "a2", q={"role": "administrateur"}, as_of="2026-12-25")
+    claim(c, "person:a", "HOLDS_ROLE_AT", "ticker:BTE", "a3", q={"role": "DG"}, as_of="2026-12-30")  # after the interval ended at D2
+    _, edges, _ = project(c)
+    b = [e for e in by_rel(edges, "HOLDS_ROLE_AT") if e["source"] == "person:b"]
+    assert len(b) == 1
+    p = b[0]["props"]
+    assert (p["first_seen"], p["last_seen"], p["ended_before"], p["current"]) == ("2026-12-20", "2026-12-25", None, None)
+    assert b[0]["key"] == "administrateur@2026-12-20"
+    page = [e for e in by_rel(edges, "HOLDS_ROLE_AT") if e["source"] == "person:a" and e["props"]["current"] is False]
+    assert len(page) == 1 and page[0]["props"]["ended_before"] == D2  # the late article did not extend it
+
+
+def test_article_neither_ends_page_fact_nor_adds_snapshot_day(bte):
+    c = bte
+    claim(c, "person:h", "OWNS_SHARES", "ticker:BTE", "p1", key=D1, q={"pct": 5})
+    claim(c, "person:h", "OWNS_SHARES", "ticker:BTE", "p2", key=D2, q={"pct": 5})
+    art_doc(c, "a1")
+    claim(c, "person:a", "HOLDS_ROLE_AT", "ticker:BTE", "a1", q={"role": "Administrateur"}, as_of="2026-11-01")
+    claim(c, "person:h", "OWNS_SHARES", "ticker:BTE", "a1", q={"pct": 9}, as_of="2026-11-02")
+    _, edges, _ = project(c)
+    (own,) = by_rel(edges, "OWNS_SHARES")  # no extra day split the run, and the in-interval article did not change the value
+    assert (own["props"]["ended_before"], own["props"]["pct"], own["props"]["current"]) == (None, 5, True)
+    (role,) = by_rel(edges, "HOLDS_ROLE_AT")  # a role seen only in an article is never "ended"
+    assert role["props"]["ended_before"] is None and role["props"]["current"] is None
+
+
+def test_role_case_change_is_not_a_change(bte):
+    c = bte
+    claim(c, "person:a", "HOLDS_ROLE_AT", "ticker:BTE", "p1", key=f"x@{D1}", q={"role": "DIRECTEUR GÉNÉRAL", "role_type": "CEO"})
+    claim(c, "person:a", "HOLDS_ROLE_AT", "ticker:BTE", "p2", key=f"x@{D2}", q={"role": "Directeur Général", "role_type": "CEO"})
+    _, edges, _ = project(c)
+    (e,) = by_rel(edges, "HOLDS_ROLE_AT")
+    assert (e["props"]["first_seen"], e["props"]["last_seen"], e["props"]["current"]) == (D1, D2, True)
+    assert e["props"]["role"] == "Directeur Général"  # newest claim's raw form
+    assert e["key"] == f"directeur general@{D1}"
+
+
+def test_claim_without_any_date(bte):
+    c = bte
+    art_doc(c, "a1")
+    claim(c, "person:a", "HOLDS_ROLE_AT", "ticker:BTE", "a1", q={"role": "Administrateur"})
+    _, edges, stats = project(c)
+    (e,) = by_rel(edges, "HOLDS_ROLE_AT")
+    p = e["props"]
+    assert (p["first_seen"], p["last_seen"], p["ended_before"], p["current"]) == (None, None, None, None)
+    assert e["key"] == "administrateur@"
+    assert stats["snapshot_facts"]["unknown"] == 1
