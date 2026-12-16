@@ -122,3 +122,24 @@ def test_latest_companies_keeps_one_snapshot_per_ticker(tmp_path):
     path = tmp_path / "companies.jsonl"
     path.write_text("".join(json.dumps(r) + "\n" for r in rows), encoding="utf-8")
     assert [c["name"] for c in latest_companies(path)] == ["NEW NAME"]  # one alias source per ticker, the newest
+
+
+def test_funds_are_typed_fund_and_flagged_before_the_corporate_heuristic():
+    recs = [company("X", "X SA", shareholders=[{"holder": "SICAV Rendement", "pct": 3.0}, {"holder": "FCPR Tuninvest Fonds", "pct": 2.0},
+                                                {"holder": "Fonds Commun Axis", "pct": 1.0}, {"holder": "Axis Capital", "pct": 1.0}])]
+    nodes, _ = build(recs)
+    assert nodes["fund:sicav-rendement"].labels == [Label.FUND] and nodes["fund:sicav-rendement"].props == {"needs_review": True}
+    assert {"fund:fcpr-tuninvest-fonds", "fund:fonds-commun-axis", "company:axis-capital"} <= set(nodes)
+
+
+def test_edges_carry_evidence_role_type_and_interim():
+    recs = [company("X", "X SA", leaders=[{"role": "Directeur Général ( Par Intérim )", "name": "Mr Ali Ben Salah"}],
+                    shareholders=[{"holder": "Groupe Mabrouk", "pct": 20.0}], financials={"Résultat net": {"2025": 5.0}})]
+    recs.append({"kind": "sector", "ticker": "X", "sector": "BANQUES", "scraped_at": "2026-10-17T10:00:00+01:00"})
+    _, edges = build(recs)
+    by_rel = {e.rel: e for e in edges}
+    role = by_rel[Rel.HOLDS_ROLE_AT].props
+    assert (role["role_type"], role["interim"]) == ("CEO", True)
+    assert role["evidence"] == "Dirigeants: Directeur Général ( Par Intérim ) : Mr Ali Ben Salah"
+    assert by_rel[Rel.OWNS_SHARES].props["evidence"] == "Principaux actionnaires: Groupe Mabrouk*20.0"
+    assert by_rel[Rel.HAS_FINANCIALS].props["evidence"] == "Chiffres clés 2025" and by_rel[Rel.IN_SECTOR].props["evidence"] == "Secteur: BANQUES"
