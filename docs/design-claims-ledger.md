@@ -232,7 +232,7 @@ Extra rules:
 
 - **Matches today's counts.** `python -m backend.kg.build` over the current clean data projects the same counts as today's loader dry runs: ilboursa nodes and edges, plus articles `MENTIONS`/`ABOUT`. Any difference must be explained in the PR.
 - **History shows up.** With the October and December ilboursa snapshots, the BTE CEO change appears as two `HOLDS_ROLE_AT` edges:
-  - Feriel Chabrak: `ended_before = 2026-12-16`;
+  - Feriel Chabrak: `ended_before` = the December snapshot day. That crawl ran past midnight, so its company pages carry 2026-12-17;
   - Taoufik Khemissi: `interim: true`, current.
 - **Full provenance.** 100% of projected edges have evidence and a method.
 - **Reproducible.** Two builds on the same inputs give identical `claims`/`entities` rows (compare a sorted dump) and identical projection stats.

@@ -25,17 +25,19 @@ jobs:
           uv run --no-sync ruff check
           backend/ontology_v2.py backend/ingestion/ilboursa_loader.py
           backend/ingestion/articles_loader.py backend/extraction/gazetteer.py
-          backend/extraction/article_extractor.py backend/llm
+          backend/extraction/article_extractor.py backend/llm backend/kg
           scripts scraper/*.py scraper/tools/probe.py
           tests/test_ilboursa_loader.py tests/test_gazetteer.py
           tests/test_article_extractor.py tests/test_evaluate.py
           tests/test_llm.py tests/test_check_hidden_payload.py tests/test_daily.py
+          tests/test_kg_db.py tests/test_kg_names.py tests/test_kg_registry.py tests/test_kg_ingest.py tests/test_kg_project.py tests/test_kg_build.py tests/test_kg_project_neo4j.py
       - name: Test
         run: >
           uv run --no-sync pytest -o addopts=""
           tests/test_ilboursa_loader.py tests/test_gazetteer.py
           tests/test_article_extractor.py tests/test_evaluate.py
           tests/test_llm.py tests/test_check_hidden_payload.py tests/test_daily.py
+          tests/test_kg_db.py tests/test_kg_names.py tests/test_kg_registry.py tests/test_kg_ingest.py tests/test_kg_project.py tests/test_kg_build.py
 
   scraper:
     runs-on: ubuntu-latest
