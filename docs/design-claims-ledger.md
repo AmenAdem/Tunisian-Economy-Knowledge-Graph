@@ -194,6 +194,13 @@ Extra rules:
      - `sources`, `evidence`, `methods`.
    - **Neo4j edge key:** `first_seen` (plus the identity).
    - **Not valid time.** `valid_from`/`valid_to` are only set from explicit dates in a source (Phase 3/4); `first_seen` is observation time.
+   - **Role identity.** For roles, the identity is the folded `norm(role)`, so a change of case or accents in the source is not a role change. The display `role` is the newest raw string.
+   - **Only snapshot documents drive "absent ⇒ ended".** A page that doesn't list board members says nothing about board members.
+     - A claim takes part in the walk only if its document kind is `company_page`, and the walk uses only that company's `company_page` days.
+     - A snapshot-predicate claim from any other document (an article, an LLM claim) is a point observation. It is dated by its `as_of`, or else by the document's `published_at`.
+     - If that day falls inside an interval with the same identity, its sources, evidence and methods are attached to that edge, and the interval's dates don't change.
+     - Otherwise the leftover observations form one edge per identity, with `first_seen`/`last_seen` = their min/max day and `ended_before` = `current` = null (unknown).
+     - A claim with no date at all gets `first_seen` = null.
 4. **Other relations.** Group by (subject, predicate, object, key) into one edge, with `sources`, `evidence` and `methods` as sorted, deduplicated lists, plus the remaining qualifiers. Qualifier conflicts take the newest `as_of`.
 5. **Nodes.** Entities that have at least one projected edge, plus every active curated entity. Article documents become `Article` nodes when they have a projected claim.
 6. **Neo4j write** (`--write`).
