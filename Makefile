@@ -195,15 +195,17 @@ daily:
 
 # v2 pipeline checks (same commands as CI, see .github/workflows/ci.yml)
 V2_LINT = backend/ontology_v2.py backend/ingestion/ilboursa_loader.py backend/ingestion/articles_loader.py \
-	backend/extraction/gazetteer.py backend/extraction/article_extractor.py backend/llm \
+	backend/extraction/gazetteer.py backend/extraction/article_extractor.py backend/llm backend/kg \
 	scripts scraper/*.py scraper/tools/probe.py \
 	tests/test_ilboursa_loader.py tests/test_gazetteer.py tests/test_article_extractor.py \
-	tests/test_evaluate.py tests/test_llm.py tests/test_check_hidden_payload.py tests/test_daily.py
+	tests/test_evaluate.py tests/test_llm.py tests/test_check_hidden_payload.py tests/test_daily.py \
+	tests/test_kg_db.py tests/test_kg_names.py tests/test_kg_registry.py tests/test_kg_ingest.py tests/test_kg_project.py tests/test_kg_build.py tests/test_kg_review.py tests/test_kg_project_neo4j.py
 
 .PHONY: test-v2 lint guard
 test-v2:
 	uv run --extra claude --extra ollama pytest -o addopts="" tests/test_ilboursa_loader.py tests/test_gazetteer.py \
-		tests/test_article_extractor.py tests/test_evaluate.py tests/test_llm.py tests/test_check_hidden_payload.py tests/test_daily.py
+		tests/test_article_extractor.py tests/test_evaluate.py tests/test_llm.py tests/test_check_hidden_payload.py tests/test_daily.py \
+		tests/test_kg_db.py tests/test_kg_names.py tests/test_kg_registry.py tests/test_kg_ingest.py tests/test_kg_project.py tests/test_kg_build.py tests/test_kg_review.py
 	@test -x scraper/.venv/bin/python || { echo "scraper/.venv is missing: run 'cd scraper && uv sync --frozen --extra all'"; exit 1; }
 	for t in scraper/test_*.py; do scraper/.venv/bin/python $$t || exit 1; done
 
@@ -212,3 +214,9 @@ lint:
 
 guard:
 	python3 scripts/check_hidden_payload.py
+
+# Neo4j write test. It wipes the whole graph, so point it at a throwaway instance, never your dev graph.
+# Needs NEO4J_TEST_URI (e.g. bolt://localhost:7687) and usually NEO4J_TEST_USER / NEO4J_TEST_PASSWORD; without the URI the tests skip.
+.PHONY: test-graph
+test-graph:
+	uv run --no-sync pytest -o addopts="" tests/test_kg_project_neo4j.py

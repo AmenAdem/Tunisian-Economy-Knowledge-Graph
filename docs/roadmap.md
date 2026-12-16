@@ -49,6 +49,16 @@ This builds on `docs/plan-data-rebuild.md` (2026-10-17), which remains the recor
     - re-audit businessnews and ilboursa after the catch-up crawl;
     - turn on the daily schedule;
     - back up the raw corpus off this machine.
+- **2026-12-17, Phase 2, claims ledger.** Design in `docs/design-claims-ledger.md`; code in `backend/kg/` (db, registry, names, ingest, project, build, review), on branch `feat/claims-ledger`.
+  - **Real data** (two ilboursa snapshots, 3,852 articles):
+    - the build projects 238 ownership and 155 role edges as dated intervals, and the BTE CEO change ends one of them;
+    - 2,431 `MENTIONS` and 497 `ABOUT` edges, where ilboursa listings and gazetteer hits for the same pair are merged into one edge;
+    - 100% of edges carry evidence and a method;
+    - two builds are byte-identical;
+    - a build takes about 30 s.
+  - **Neo4j:** the write path is verified in CI against a real `neo4j:5.16` service.
+  - **Daily run:** `make daily` now runs the build.
+  - **Still open:** decide the 163 `needs_review` holders with `python -m backend.kg.review` (export, edit, apply), then merge the branch.
 
 ## 0. Security incident (July 2026), resolved in Phase 0
 

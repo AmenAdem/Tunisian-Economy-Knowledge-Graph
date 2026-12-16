@@ -119,7 +119,7 @@ def test_manifest_content(root, monkeypatch):
                                         "ok": True, "log": m["sources"]["ilboursa"]["log"]}
     assert m["git_commit"] == "abc123"
     assert m["clean"]["stats"]["kept"] == 90
-    assert m["loaders"]["ilboursa_loader"]["summary"] == {"nodes": 3}
+    assert m["loaders"]["build"]["summary"] == {"nodes": 3}
     assert m["loaders"]["write"] is False
     assert m["ok"] is True and m["started_at"] and m["finished_at"]
     assert (root / m["sources"]["ilboursa"]["log"]).read_text().startswith("$ scraper/.venv/bin/python")
@@ -131,7 +131,7 @@ def test_failing_source_keeps_going(root, monkeypatch):
     m = last_manifest(root)
     assert m["sources"]["businessnews"]["ok"] is False and m["sources"]["businessnews"]["exit_code"] == 1
     assert m["sources"]["webmanagercenter"]["ok"] is True
-    assert m["clean"]["ok"] and m["loaders"]["articles_loader"]["ok"]
+    assert m["clean"]["ok"] and m["loaders"]["build"]["ok"]
     assert m["ok"] is False
 
 
@@ -151,8 +151,8 @@ def test_failed_cleaner_skips_loaders(root, monkeypatch):
     assert not any(c[0] == "uv" for c in fake.calls)
 
 
-def test_loader_without_json_fails(root, monkeypatch):
-    assert run(monkeypatch, Fake(**{"articles_loader": (0, "nothing\n")})) == 1
+def test_build_without_json_fails(root, monkeypatch):
+    assert run(monkeypatch, Fake(**{"backend.kg.build": (0, "nothing\n")})) == 1
 
 
 def test_dry_run(root, monkeypatch, capsys):
@@ -162,7 +162,7 @@ def test_dry_run(root, monkeypatch, capsys):
     out = capsys.readouterr().out
     assert "scraper/.venv/bin/python scraper/ilboursa.py --days 5" in out
     assert "scraper/webmanagercenter.py --days 5" in out
-    assert "backend.ingestion.articles_loader" in out and "--write" not in out
+    assert "-m backend.kg.build" in out and "--write" not in out
     assert fake.calls == []
     assert not (root / "logs").exists()
     assert len(list((root / "data" / "runs").glob("*.json"))) == 1  # only the seeded one
@@ -179,7 +179,7 @@ def test_write_propagates(root, monkeypatch):
     fake = Fake()
     assert run(monkeypatch, fake, "--write") == 0
     loaders = [c for c in fake.calls if c[0] == "uv"]
-    assert len(loaders) == 2 and all(c[-1] == "--write" for c in loaders)
+    assert len(loaders) == 1 and loaders[0][-2:] == ["backend.kg.build", "--write"]
     assert last_manifest(root)["loaders"]["write"] is True
     fake = Fake()
     run(monkeypatch, fake)
@@ -203,7 +203,7 @@ def test_timeouts_are_passed(root, monkeypatch):
     fake = Fake()
     run(monkeypatch, fake)
     t = [x for c, x in zip(fake.calls, fake.timeouts, strict=True) if c[0] != "git"]
-    assert t == [daily.SPIDER_TIMEOUT] * 3 + [daily.CLEAN_TIMEOUT] + [daily.LOADER_TIMEOUT] * 2
+    assert t == [daily.SPIDER_TIMEOUT] * 3 + [daily.CLEAN_TIMEOUT] + [daily.LOADER_TIMEOUT]
 
 
 def test_timeout_fails_step_and_continues(root, monkeypatch):

@@ -21,6 +21,7 @@ class Label(StrEnum):
     INSURER = "Insurer"  # with Company
     LEASING = "Leasing"  # with Company
     GROUP = "Group"
+    FUND = "Fund"  # SICAV, FCP, FCPR... holders; flagged needs_review
     INSTITUTION = "Institution"  # BCT, CMF, INS, ministries, the State
     PERSON = "Person"
     SECTOR = "Sector"

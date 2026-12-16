@@ -62,3 +62,14 @@ def test_prompt_carries_candidates_and_truncated_body():
     llm = FakeLLM(reply([]))
     extract({**ARTICLE, "body_text": "x" * 10000}, CANDIDATES, llm)
     assert "ticker:BIAT" in llm.prompts[0] and "x" * 6001 not in llm.prompts[0]
+
+
+def test_fragments_record_model_and_prompt_version():
+    from backend.extraction.article_extractor import PROMPT_VERSION
+
+    llm = FakeLLM(reply([rel()]))
+    llm.model = "claude-test"
+    fragments, _, _ = run([ARTICLE], llm, lambda a: CANDIDATES)
+    assert (fragments[0]["model"], fragments[0]["prompt_version"]) == ("claude-test", PROMPT_VERSION)
+    fragments, _, _ = run([ARTICLE], FakeLLM(reply([rel()])), lambda a: CANDIDATES)  # a client without a model attribute
+    assert fragments[0]["model"] == "unknown"

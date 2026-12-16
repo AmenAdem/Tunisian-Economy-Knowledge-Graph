@@ -16,12 +16,14 @@ import re
 from collections import Counter, defaultdict
 from pathlib import Path
 
+from backend.kg.names import role_type
 from backend.ontology_v2 import Edge, Label, Node, Rel, norm, slug
 
 COMPANIES = Path("scraper/data/clean/ilboursa_companies.jsonl")
 ARTICLES = Path("scraper/data/clean/articles.jsonl")
 NEWS_LIST = "https://www.ilboursa.com/marches/news_valeur?s={}"
 FREE_FLOAT = {"public sur la place de tunis", "public", "divers", "autres", "flottant"}
+FUND_WORDS = re.compile(r"\b(sicav|sicaf|sicar|fcpr|fcp|fund|fonds)\b")
 INSTITUTION_WORDS = re.compile(r"\b(etat|ministere|cnss|cnrps|caisse|office|banque centrale|republique)\b")
 GROUP_WORDS = re.compile(r"\b(groupe|group|famille|holding|heritiers)\b")
 CORPORATE_WORDS = re.compile(r"\b(sa|ste|societe|sicaf|sicar|fcpr|assurance|assurances|bank|banque|fund|fonds|capital|partners|\w*invest\w*|leasing|participations|financiere|finance|international|tunisie|tunisian|tn|corp|corporate|compagnie|consortium|union|equity|auto|air|travel|service|services|consulting|pharmacie|lloyd|mutuelle)\b")
@@ -109,11 +111,12 @@ def build(records: list[dict], articles: list[dict] | None = None) -> tuple[dict
         cid, src = f"ticker:{t}", c["url"]
         if t in sectors:
             sid = add(Node(id=f"sector:{slug(sectors[t])}", labels=[Label.SECTOR], name=sectors[t].title()))
-            edges.append(Edge(source=cid, rel=Rel.IN_SECTOR, target=sid, sources=[f"https://www.ilboursa.com/marches/secteur/{t}"]))
+            edges.append(Edge(source=cid, rel=Rel.IN_SECTOR, target=sid, props={"evidence": f"Secteur: {sectors[t]}"},
+                              sources=[f"https://www.ilboursa.com/marches/secteur/{t}"]))
         for year, props in financial_periods(c).items():
             fid = add(Node(id=f"financials:{t}:{year}", labels=[Label.FINANCIAL_PERIOD], name=f"{c['name'] or t} {year}",
                            props={"period": year, **props, "as_of": c["scraped_at"][:10]}))
-            edges.append(Edge(source=cid, rel=Rel.HAS_FINANCIALS, target=fid, key=year, sources=[src]))
+            edges.append(Edge(source=cid, rel=Rel.HAS_FINANCIALS, target=fid, key=year, props={"evidence": f"Chiffres clés {year}"}, sources=[src]))
 
     for c in snapshots:  # ownership and roles change: every snapshot gets its own edges, keyed by its date
         t = c["ticker"]
@@ -123,7 +126,10 @@ def build(records: list[dict], articles: list[dict] | None = None) -> tuple[dict
         for leader in c["leaders"]:
             # shortcut: people are keyed by normalized name, so homonyms merge; add a review step if that shows up
             pid = add(Node(id=f"person:{slug(leader['name'])}", labels=[Label.PERSON], name=re.sub(r"^(Mr|Mme|Mlle|M)\.?\s+", "", leader["name"])))
-            edges.append(Edge(source=pid, rel=Rel.HOLDS_ROLE_AT, target=cid, key=f"{leader['role']}@{as_of}", props={"role": leader["role"], "as_of": as_of}, sources=[src]))
+            rtype, interim = role_type(leader["role"])
+            edges.append(Edge(source=pid, rel=Rel.HOLDS_ROLE_AT, target=cid, key=f"{leader['role']}@{as_of}", sources=[src], props={
+                "role": leader["role"], "role_type": rtype, "interim": interim, "as_of": as_of,
+                "evidence": f"Dirigeants: {leader['role']} : {leader['name']}"}))
 
         seen = Counter()
         for sh in c["shareholders"]:
@@ -131,7 +137,8 @@ def build(records: list[dict], articles: list[dict] | None = None) -> tuple[dict
             if hid and hid != cid:
                 seen[hid] += 1  # same holder listed twice (ELBENE: "SAM" 12.99 and 12.52) -> keep both rows
                 key = as_of if seen[hid] == 1 else f"{as_of}#{seen[hid]}"
-                edges.append(Edge(source=hid, rel=Rel.OWNS_SHARES, target=cid, key=key, props={"pct": sh["pct"], "as_of": as_of}, sources=[src]))
+                edges.append(Edge(source=hid, rel=Rel.OWNS_SHARES, target=cid, key=key, sources=[src],
+                                  props={"pct": sh["pct"], "as_of": as_of, "evidence": f"Principaux actionnaires: {sh['holder']}*{sh['pct']}"}))
 
     about = set()  # company_news repeats across snapshots
     for n in by_kind["company_news"]:
@@ -145,7 +152,9 @@ def build(records: list[dict], articles: list[dict] | None = None) -> tuple[dict
         a = clean.get(n["article_id"], {})
         aid = add(Node(id="article:" + n["article_id"], labels=[Label.ARTICLE], name=a.get("title") or n["url"], props={
             "url": n["url"], "source": a.get("source", "ilboursa"), "published_at": a.get("published_at") or n["listed_at"]}))
-        edges.append(Edge(source=aid, rel=Rel.ABOUT, target=f"ticker:{n['ticker']}", sources=[NEWS_LIST.format(n["ticker"])]))
+        listing = NEWS_LIST.format(n["ticker"])
+        edges.append(Edge(source=aid, rel=Rel.ABOUT, target=f"ticker:{n['ticker']}", sources=[listing],
+                          props={"evidence": f"Listed under {n['ticker']} on {listing}"}))
 
     return nodes, edges
 
@@ -167,6 +176,8 @@ def holder(name: str, listed: dict, leaders: dict, add) -> str | None:
         label = Label.INSTITUTION
     elif GROUP_WORDS.search(n):
         label = Label.GROUP
+    elif FUND_WORDS.search(n):
+        label = Label.FUND
     elif CORPORATE_WORDS.search(n) or not 2 <= len(n.split()) <= 4:  # single tokens are acronyms, not people
         label = Label.COMPANY
     else:

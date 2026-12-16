@@ -1,4 +1,4 @@
-"""Daily incremental run: spiders -> cleaner -> loaders, with a manifest per run.
+"""Daily incremental run: spiders -> cleaner -> graph build (backend.kg.build), with a manifest per run.
 
 Run with the scraper venv: scraper/.venv/bin/python scripts/daily.py [--dry-run]
 """
@@ -14,9 +14,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 SOURCES = ["ilboursa", "businessnews", "webmanagercenter"]
 PY = "scraper/.venv/bin/python"
-UV = ["uv", "run", "-q", "--no-project", "--python", "3.12", "--with", "pydantic", "--with", "pydantic-settings",
-      "--with", "loguru", "--with", "neo4j==5.16.0", "python", "-m"]
-LOADERS = ["backend.ingestion.ilboursa_loader", "backend.ingestion.articles_loader"]
+# the repo-root uv project, with the same extras as the dev workflow so a run never strips them from .venv
+UV = ["uv", "run", "-q", "--frozen", "--extra", "claude", "--extra", "ollama", "python", "-m"]
+LOADERS = ["backend.kg.build"]  # rebuilds data/kg.db and projects it; Neo4j only with --write
 STATS_RE = re.compile(r"items=(\d+) requests=(\d+) .*?completed=(True|False)")
 STAMP = "%Y%m%dT%H%M%SZ"
 SPIDER_TIMEOUT = 4 * 3600  # an unattended job must never hang
@@ -79,7 +79,7 @@ def parse_kv(out: str) -> dict:
 
 
 def parse_json(out: str) -> dict | None:
-    """First JSON object in the output; the loaders print extra lines after it."""
+    """First JSON object in the output; the build prints extra lines after it."""
     i = out.find("{")
     if i < 0:
         return None
@@ -117,7 +117,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--dry-run", action="store_true", help="print the commands, run nothing, write no manifest")
     ap.add_argument("--sources", default=",".join(SOURCES), help="comma-separated subset of: " + ",".join(SOURCES))
     ap.add_argument("--no-load", action="store_true", help="stop after the cleaner")
-    ap.add_argument("--write", action="store_true", help="let the loaders write to Neo4j (default: dry run)")
+    ap.add_argument("--write", action="store_true", help="let the build rebuild Neo4j (default: dry run)")
     args = ap.parse_args(argv)
     wanted = args.sources.split(",")
     if unknown := set(wanted) - set(SOURCES):

@@ -25,6 +25,7 @@ ARTICLES = Path("scraper/data/clean/articles.jsonl")
 COMPANIES = Path("scraper/data/clean/ilboursa_companies.jsonl")
 OUT_DIR = Path("scraper/data/extracted")
 MAX_BODY = 6000
+PROMPT_VERSION = "1"  # bump when SYSTEM or the output schema changes: it is recorded on every claim
 
 
 class Props(BaseModel):
@@ -137,6 +138,7 @@ def to_graph(article: dict, result: Extraction, candidates: list[dict]):
 def run(articles: list[dict], llm, find_candidates):
     """Extract every article; an article whose LLM call fails is skipped and counted."""
     fragments, queue = [], []
+    model = getattr(llm, "model", None) or "unknown"
     stats = {"articles": 0, "failed": 0, "nodes": 0, "edges": 0, "queued": 0, "dropped": 0}
     for a in articles:
         cands = find_candidates(a)
@@ -149,7 +151,8 @@ def run(articles: list[dict], llm, find_candidates):
         nodes, edges, q, dropped = to_graph(a, result, cands)
         fragments.append({"article_id": article_id(a["url"]), "url": a["url"],
                           "nodes": [n.model_dump(mode="json") for n in nodes],
-                          "edges": [e.model_dump(mode="json") for e in edges], "queue": q, "dropped": dropped})
+                          "edges": [e.model_dump(mode="json") for e in edges], "queue": q, "dropped": dropped,
+                          "model": model, "prompt_version": PROMPT_VERSION})
         queue += q
         stats["articles"] += 1
         for k, v in (("nodes", len(nodes)), ("edges", len(edges)), ("queued", len(q)), ("dropped", dropped)):
