@@ -6,7 +6,7 @@
 
 1. Runs the three spiders (ilboursa, businessnews, webmanagercenter). Each one scrapes the days since its last successful run, plus one day of overlap, at least 2 (3 on the first run). One failing source does not stop the others.
 2. Runs the cleaner (`scraper/clean.py`).
-3. Runs the two loaders (ilboursa, then articles). They only do a dry run unless you pass `--write`; `make daily` does not, so call `scraper/.venv/bin/python scripts/daily.py --write` (or edit the plist) for real loads.
+3. Runs the graph build (`python -m backend.kg.build`): it rebuilds `data/kg.db` from the clean corpus, the LLM fragments and the curated files, then projects it. Neo4j is only rebuilt with `--write`; `make daily` does not pass it, so call `scraper/.venv/bin/python scripts/daily.py --write` (or edit the plist) to update the graph.
 
 Options: `--dry-run` (print the commands and the computed `--days`, run nothing), `--sources a,b`, `--no-load`, `--write`. The exit code is 1 if any step failed.
 
