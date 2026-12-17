@@ -1,0 +1,8 @@
+{"from": "company:cnam", "into": "institution:cnam", "reason": "accepted as institution:cnam", "date": "2026-12-17"}
+{"from": "company:islamic-corporation-for-the-developpement-icd", "into": "institution:icd", "reason": "accepted as institution:icd", "date": "2026-12-17"}
+{"from": "company:tunisie-leasing", "into": "ticker:TLS", "reason": "the listed company Tunisie Leasing & Factoring", "date": "2026-12-17"}
+{"from": "company:union-generale-tunisienne-du-travail", "into": "institution:ugtt", "reason": "same institution as the gazetteer's UGTT", "date": "2026-12-17"}
+{"from": "fund:abu-dhabi-fund", "into": "institution:abu-dhabi-fund", "reason": "accepted as institution:abu-dhabi-fund", "date": "2026-12-17"}
+{"from": "group:chimique-tunisien", "into": "company:groupe-chimique-tunisien", "reason": "accepted as company:groupe-chimique-tunisien", "date": "2026-12-17"}
+{"from": "group:des-du-credit-mutuel", "into": "company:groupe-des-assurances-du-credit-mutuel", "reason": "accepted as company:groupe-des-assurances-du-credit-mutuel", "date": "2026-12-17"}
+{"from": "person:samiben-ahmed", "into": "person:sami-ben-ahmed", "reason": "accepted as person:sami-ben-ahmed", "date": "2026-12-17"}

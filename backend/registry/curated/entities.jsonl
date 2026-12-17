@@ -1,0 +1,160 @@
+{"id": "company:ab-corporation", "type": "Company", "name": "Société AB-Corporation", "labels": ["Company"], "date": "2026-12-17"}
+{"id": "company:africinvest", "type": "Company", "name": "AFRICINVEST", "labels": ["Company"], "date": "2026-12-17"}
+{"id": "company:agricole-hadayek", "type": "Company", "name": "STE AGRICOLE EL HADAYEK", "labels": ["Company"], "date": "2026-12-17"}
+{"id": "company:agrimed", "type": "Company", "name": "Société AGRIMED", "labels": ["Company"], "date": "2026-12-17"}
+{"id": "company:air-france", "type": "Company", "name": "AIR FRANCE", "labels": ["Company"], "date": "2026-12-17"}
+{"id": "company:air-liquide-international", "type": "Company", "name": "Air Liquide International", "labels": ["Company"], "date": "2026-12-17"}
+{"id": "company:al-baraka-bank", "type": "Bank", "name": "Al Baraka Bank", "labels": ["Company", "Bank"], "note": "bank", "date": "2026-12-17"}
+{"id": "company:ami", "type": "Insurer", "name": "AMI ASSURANCES", "labels": ["Company", "Insurer"], "note": "AMI Assurances", "date": "2026-12-17"}
+{"id": "company:arab-bank-plc", "type": "Bank", "name": "Arab Bank PLC", "labels": ["Company", "Bank"], "note": "bank (parent of Arab Tunisian Bank)", "date": "2026-12-17"}
+{"id": "company:arab-leasing-international-finance", "type": "Company", "name": "Arab Leasing International Finance", "labels": ["Company"], "date": "2026-12-17"}
+{"id": "company:armico", "type": "Company", "name": "ARMICO", "labels": ["Company"], "date": "2026-12-17"}
+{"id": "company:aures-auto", "type": "Company", "name": "Aures Auto", "labels": ["Company"], "date": "2026-12-17"}
+{"id": "company:banque-federative-du-credit-mutuel", "type": "Bank", "name": "Banque Fédérative du Crédit Mutuel", "labels": ["Company", "Bank"], "note": "French bank", "date": "2026-12-17"}
+{"id": "company:bh-equity", "type": "Company", "name": "BH EQUITY", "labels": ["Company"], "date": "2026-12-17"}
+{"id": "company:bina-corporate", "type": "Company", "name": "BINA Corporate", "labels": ["Company"], "date": "2026-12-17"}
+{"id": "company:cfi", "type": "Company", "name": "CFI", "labels": ["Company"], "date": "2026-12-17"}
+{"id": "company:comar", "type": "Insurer", "name": "ASSURANCE COMAR", "labels": ["Company", "Insurer"], "note": "COMAR, Compagnie Méditerranéenne d'Assurances et de Réassurances", "date": "2026-12-17"}
+{"id": "company:compagnie-financiere-dinvestissement", "type": "Company", "name": "Compagnie Financière d’Investissement", "labels": ["Company"], "date": "2026-12-17"}
+{"id": "company:consortium-bouchamaoui-chabchoub", "type": "Company", "name": "Consortium Bouchamaoui-Chabchoub", "labels": ["Company"], "date": "2026-12-17"}
+{"id": "company:coopmag", "type": "Company", "name": "COOPMAG", "labels": ["Company"], "date": "2026-12-17"}
+{"id": "company:cotunal", "type": "Company", "name": "COTUNAL", "labels": ["Company"], "date": "2026-12-17"}
+{"id": "company:ctama", "type": "Insurer", "name": "CTAMA", "labels": ["Company", "Insurer"], "note": "CTAMA, mutual agricultural insurer", "date": "2026-12-17"}
+{"id": "company:economic-auto", "type": "Company", "name": "Economic Auto", "labels": ["Company"], "date": "2026-12-17"}
+{"id": "company:ekuity-capital", "type": "Company", "name": "EKUITY CAPITAL", "labels": ["Company"], "date": "2026-12-17"}
+{"id": "company:esseyaha", "type": "Company", "name": "Société Esseyaha", "labels": ["Company"], "date": "2026-12-17"}
+{"id": "company:etap", "type": "Company", "name": "ETAP", "labels": ["Company"], "date": "2026-12-17"}
+{"id": "company:fethi-hachicha-services", "type": "Company", "name": "Ste Fethi Hachicha Services", "labels": ["Company"], "date": "2026-12-17"}
+{"id": "company:flower", "type": "Company", "name": "STE FLOWER", "labels": ["Company"], "date": "2026-12-17"}
+{"id": "company:founders-capital-partners", "type": "Company", "name": "Founders Capital Partners", "labels": ["Company"], "date": "2026-12-17"}
+{"id": "company:gat", "type": "Insurer", "name": "GAT", "labels": ["Company", "Insurer"], "note": "GAT Assurances", "date": "2026-12-17"}
+{"id": "company:generale", "type": "Bank", "name": "SOCIETE GENERALE", "labels": ["Company", "Bank"], "note": "Société Générale, French bank", "date": "2026-12-17"}
+{"id": "company:generale-financiere", "type": "Company", "name": "Sté Générale Financière", "labels": ["Company"], "date": "2026-12-17"}
+{"id": "company:groupama", "type": "Insurer", "name": "GROUPAMA", "labels": ["Company", "Insurer"], "note": "French insurer", "date": "2026-12-17"}
+{"id": "company:groupe-chimique-tunisien", "type": "Company", "name": "Groupe Chimique Tunisien", "labels": ["Company"], "note": "state-owned company, not a family group", "date": "2026-12-17"}
+{"id": "company:groupe-des-assurances-du-credit-mutuel", "type": "Insurer", "name": "Groupe des Assurances du Crédit Mutuel", "labels": ["Company", "Insurer"], "note": "insurance arm of Crédit Mutuel", "date": "2026-12-17"}
+{"id": "company:han-tn", "type": "Company", "name": "HAN TN", "labels": ["Company"], "date": "2026-12-17"}
+{"id": "company:hana", "type": "Company", "name": "Société El Hana", "labels": ["Company"], "date": "2026-12-17"}
+{"id": "company:horchani-finance", "type": "Company", "name": "Horchani Finance", "labels": ["Company"], "date": "2026-12-17"}
+{"id": "company:hoteliere-kantaoui-marhaba", "type": "Company", "name": "Société Hôtelière El Kantaoui Marhaba", "labels": ["Company"], "date": "2026-12-17"}
+{"id": "company:imer", "type": "Company", "name": "Société IMER", "labels": ["Company"], "date": "2026-12-17"}
+{"id": "company:intermetal", "type": "Company", "name": "INTERMETAL", "labels": ["Company"], "date": "2026-12-17"}
+{"id": "company:les-grands-moulins-du-cap-bon", "type": "Company", "name": "LES GRANDS MOULINS DU CAP BON", "labels": ["Company"], "date": "2026-12-17"}
+{"id": "company:lloyd-tunisien", "type": "Insurer", "name": "LLOYD Tunisien", "labels": ["Company", "Insurer"], "note": "insurance company", "date": "2026-12-17"}
+{"id": "company:mae", "type": "Insurer", "name": "MAE", "labels": ["Company", "Insurer"], "note": "MAE Assurances, mutual insurer", "date": "2026-12-17"}
+{"id": "company:marhaba-beach", "type": "Company", "name": "STE MARHABA BEACH", "labels": ["Company"], "date": "2026-12-17"}
+{"id": "company:marhaba-international", "type": "Company", "name": "STE MARHABA INTERNATIONAL", "labels": ["Company"], "date": "2026-12-17"}
+{"id": "company:mcsr", "type": "Company", "name": "MCSR", "labels": ["Company"], "date": "2026-12-17"}
+{"id": "company:medigrain", "type": "Company", "name": "MEDIGRAIN", "labels": ["Company"], "date": "2026-12-17"}
+{"id": "company:mg-invest", "type": "Company", "name": "MG Invest", "labels": ["Company"], "date": "2026-12-17"}
+{"id": "company:mohamed-frikha-hikma-participations", "type": "Company", "name": "Mohamed FRIKHA & Hikma Participations", "labels": ["Company"], "date": "2026-12-17"}
+{"id": "company:new-corp", "type": "Company", "name": "STE NEW Corp", "labels": ["Company"], "date": "2026-12-17"}
+{"id": "company:partner-investment", "type": "Company", "name": "PARTNER INVESTMENT", "labels": ["Company"], "date": "2026-12-17"}
+{"id": "company:pharmacie-centrale", "type": "Company", "name": "Pharmacie Centrale", "labels": ["Company"], "date": "2026-12-17"}
+{"id": "company:prosid", "type": "Company", "name": "PROSID", "labels": ["Company"], "date": "2026-12-17"}
+{"id": "company:sam", "type": "Company", "name": "SAM", "labels": ["Company"], "date": "2026-12-17"}
+{"id": "company:sepcm", "type": "Company", "name": "SEPCM", "labels": ["Company"], "date": "2026-12-17"}
+{"id": "company:stec", "type": "Company", "name": "STEC", "labels": ["Company"], "date": "2026-12-17"}
+{"id": "company:stir", "type": "Company", "name": "STIR", "labels": ["Company"], "date": "2026-12-17"}
+{"id": "company:swicorp-conseil-et-investissement", "type": "Company", "name": "SWICORP Conseil et Investissement", "labels": ["Company"], "date": "2026-12-17"}
+{"id": "company:trabelsi-fils", "type": "Company", "name": "Société Trabelsi & Fils", "labels": ["Company"], "date": "2026-12-17"}
+{"id": "company:tts-financiere", "type": "Company", "name": "TTS FINANCIERE", "labels": ["Company"], "date": "2026-12-17"}
+{"id": "company:tunisian-travel-service", "type": "Company", "name": "Tunisian Travel Service", "labels": ["Company"], "date": "2026-12-17"}
+{"id": "company:tunisie-telecom", "type": "Company", "name": "Tunisie Telecom", "labels": ["Company"], "date": "2026-12-17"}
+{"id": "company:union-financiere", "type": "Company", "name": "UNION FINANCIERE", "labels": ["Company"], "date": "2026-12-17"}
+{"id": "company:value-consulting", "type": "Company", "name": "Value Consulting", "labels": ["Company"], "date": "2026-12-17"}
+{"id": "fund:atd-sicar", "type": "Fund", "name": "ATD SICAR", "labels": ["Fund"], "date": "2026-12-17"}
+{"id": "fund:attijari-sicar", "type": "Fund", "name": "Attijari SICAR", "labels": ["Fund"], "date": "2026-12-17"}
+{"id": "fund:epargne-invest-sicaf", "type": "Fund", "name": "Epargne Invest SICAF", "labels": ["Fund"], "date": "2026-12-17"}
+{"id": "fund:fcpr-developement-regional", "type": "Fund", "name": "FCPR Dévelopement Régional", "labels": ["Fund"], "date": "2026-12-17"}
+{"id": "fund:fcpr-max-espoir", "type": "Fund", "name": "FCPR MAX ESPOIR", "labels": ["Fund"], "date": "2026-12-17"}
+{"id": "fund:fcpr-max-jasmin", "type": "Fund", "name": "FCPR MAX-JASMIN", "labels": ["Fund"], "date": "2026-12-17"}
+{"id": "fund:financiere-wided-sicaf", "type": "Fund", "name": "Financiere Wided SICAF", "labels": ["Fund"], "date": "2026-12-17"}
+{"id": "fund:indinvest-sicaf", "type": "Fund", "name": "INDINVEST SICAF", "labels": ["Fund"], "date": "2026-12-17"}
+{"id": "fund:maghreb-private-equity-fund-iii-pcc", "type": "Fund", "name": "MAGHREB PRIVATE EQUITY FUND III PCC", "labels": ["Fund"], "date": "2026-12-17"}
+{"id": "fund:sicar-invest", "type": "Fund", "name": "SICAR INVEST", "labels": ["Fund"], "date": "2026-12-17"}
+{"id": "fund:soivim-sicaf", "type": "Fund", "name": "SOIVIM SICAF", "labels": ["Fund"], "date": "2026-12-17"}
+{"id": "group:3s", "type": "Group", "name": "Groupe 3S", "labels": ["Group"], "date": "2026-12-17"}
+{"id": "group:abdellatif-fekih", "type": "Group", "name": "Groupe Abdellatif El Fekih", "labels": ["Group"], "date": "2026-12-17"}
+{"id": "group:africa-holding", "type": "Group", "name": "Africa Holding", "labels": ["Group"], "date": "2026-12-17"}
+{"id": "group:al-karama-holding", "type": "Group", "name": "AL KARAMA HOLDING", "labels": ["Group"], "date": "2026-12-17"}
+{"id": "group:amen", "type": "Group", "name": "Groupe Amen", "labels": ["Group"], "date": "2026-12-17"}
+{"id": "group:andalucarthage-holding", "type": "Group", "name": "ANDALUCARTHAGE HOLDING", "labels": ["Group"], "date": "2026-12-17"}
+{"id": "group:arem", "type": "Group", "name": "Groupe El Arem", "labels": ["Group"], "date": "2026-12-17"}
+{"id": "group:attijari", "type": "Group", "name": "Groupe Attijari", "labels": ["Group"], "date": "2026-12-17"}
+{"id": "group:aziz-milad", "type": "Group", "name": "Groupe Aziz MILAD", "labels": ["Group"], "date": "2026-12-17"}
+{"id": "group:ben-slimane", "type": "Group", "name": "Famille Ben Slimane", "labels": ["Group"], "date": "2026-12-17"}
+{"id": "group:bh-bank", "type": "Group", "name": "Groupe BH Bank", "labels": ["Group"], "date": "2026-12-17"}
+{"id": "group:bna", "type": "Group", "name": "Groupe BNA", "labels": ["Group"], "date": "2026-12-17"}
+{"id": "group:bnp-paribas", "type": "Group", "name": "Groupe BNP Paribas", "labels": ["Group"], "date": "2026-12-17"}
+{"id": "group:bouden", "type": "Group", "name": "Famille BOUDEN", "labels": ["Group"], "date": "2026-12-17"}
+{"id": "group:carte", "type": "Group", "name": "Groupe CARTE", "labels": ["Group"], "date": "2026-12-17"}
+{"id": "group:castel", "type": "Group", "name": "GROUPE CASTEL", "labels": ["Group"], "date": "2026-12-17"}
+{"id": "group:chabchoub", "type": "Group", "name": "Famille Chabchoub", "labels": ["Group"], "date": "2026-12-17"}
+{"id": "group:djilani", "type": "Group", "name": "Groupe Djilani", "labels": ["Group"], "date": "2026-12-17"}
+{"id": "group:driss", "type": "Group", "name": "Groupe DRISS", "labels": ["Group"], "date": "2026-12-17"}
+{"id": "group:essafi", "type": "Group", "name": "Famille ESSAFI", "labels": ["Group"], "date": "2026-12-17"}
+{"id": "group:gallus-holding", "type": "Group", "name": "GALLUS HOLDING", "labels": ["Group"], "date": "2026-12-17"}
+{"id": "group:habib-kammoun", "type": "Group", "name": "Groupe Habib Kammoun", "labels": ["Group"], "date": "2026-12-17"}
+{"id": "group:hamrouni", "type": "Group", "name": "Famille Hamrouni", "labels": ["Group"], "date": "2026-12-17"}
+{"id": "group:hbg-holding", "type": "Group", "name": "HBG Holding", "labels": ["Group"], "date": "2026-12-17"}
+{"id": "group:horchani", "type": "Group", "name": "Groupe HORCHANI", "labels": ["Group"], "date": "2026-12-17"}
+{"id": "group:jm-holding", "type": "Group", "name": "JM HOLDING", "labels": ["Group"], "date": "2026-12-17"}
+{"id": "group:kammoun", "type": "Group", "name": "Groupe Kammoun", "labels": ["Group"], "date": "2026-12-17"}
+{"id": "group:kilani", "type": "Group", "name": "GROUPE KILANI", "labels": ["Group"], "date": "2026-12-17"}
+{"id": "group:kipco", "type": "Group", "name": "Groupe Kipco", "labels": ["Group"], "date": "2026-12-17"}
+{"id": "group:landor-holding", "type": "Group", "name": "LAND’OR HOLDING", "labels": ["Group"], "date": "2026-12-17"}
+{"id": "group:lawhat", "type": "Group", "name": "Groupe Lawhat", "labels": ["Group"], "date": "2026-12-17"}
+{"id": "group:loukil-investment", "type": "Group", "name": "Loukil Investment Group", "labels": ["Group"], "date": "2026-12-17"}
+{"id": "group:mabrouk", "type": "Group", "name": "Groupe Mabrouk", "labels": ["Group"], "date": "2026-12-17"}
+{"id": "group:marzougui", "type": "Group", "name": "Famille Marzougui", "labels": ["Group"], "date": "2026-12-17"}
+{"id": "group:med-invest-company-bayahi", "type": "Group", "name": "MED Invest Company ( Groupe Bayahi )", "labels": ["Group"], "date": "2026-12-17"}
+{"id": "group:meddeb", "type": "Group", "name": "Famille Meddeb", "labels": ["Group"], "date": "2026-12-17"}
+{"id": "group:mohamed-riahi", "type": "Group", "name": "Groupe Feu Mohamed Riahi", "labels": ["Group"], "date": "2026-12-17"}
+{"id": "group:mzabi", "type": "Group", "name": "Groupe MZABI", "labels": ["Group"], "date": "2026-12-17"}
+{"id": "group:pgi-amen", "type": "Group", "name": "PGI-AMEN Group", "labels": ["Group"], "date": "2026-12-17"}
+{"id": "group:pgi-holding", "type": "Group", "name": "PGI HOLDING", "labels": ["Group"], "date": "2026-12-17"}
+{"id": "group:poulina", "type": "Group", "name": "Groupe Poulina", "labels": ["Group"], "date": "2026-12-17"}
+{"id": "group:recall-holding", "type": "Group", "name": "Recall Holding", "labels": ["Group"], "date": "2026-12-17"}
+{"id": "group:sassi", "type": "Group", "name": "GROUPE SASSI", "labels": ["Group"], "date": "2026-12-17"}
+{"id": "group:sellami", "type": "Group", "name": "Groupe Sellami", "labels": ["Group"], "date": "2026-12-17"}
+{"id": "group:servicom-holding", "type": "Group", "name": "Servicom Holding", "labels": ["Group"], "date": "2026-12-17"}
+{"id": "group:tamarziste", "type": "Group", "name": "Groupe TAMARZISTE", "labels": ["Group"], "date": "2026-12-17"}
+{"id": "group:y-k-h-holding", "type": "Group", "name": "Y.K.H HOLDING", "labels": ["Group"], "date": "2026-12-17"}
+{"id": "group:zerzeri", "type": "Group", "name": "Groupe Zerzeri", "labels": ["Group"], "date": "2026-12-17"}
+{"id": "institution:abu-dhabi-fund", "type": "Institution", "name": "Abu Dhabi Fund", "labels": ["Institution"], "note": "government development fund", "date": "2026-12-17"}
+{"id": "institution:caisse-de-depots-et-de-consignations-cdc", "type": "Institution", "name": "Caisse de Dépôts et de Consignations -CDC", "labels": ["Institution"], "date": "2026-12-17"}
+{"id": "institution:cnam", "type": "Institution", "name": "CNAM", "labels": ["Institution"], "note": "Caisse Nationale d'Assurance Maladie, public body", "date": "2026-12-17"}
+{"id": "institution:etat-tunisien", "type": "Institution", "name": "État tunisien", "labels": ["Institution"], "date": "2026-12-17"}
+{"id": "institution:icd", "type": "Institution", "name": "Islamic Corporation for the Development of the Private Sector", "labels": ["Institution"], "aliases": ["ICD", "Islamic Corporation for the Développement- ICD"], "note": "multilateral development institution (IsDB Group)", "date": "2026-12-17"}
+{"id": "institution:office-de-commerce-tunisien", "type": "Institution", "name": "Office de Commerce Tunisien", "labels": ["Institution"], "date": "2026-12-17"}
+{"id": "person:abdelwaheb-kallel", "type": "Person", "name": "Abdelwaheb Kallel", "labels": ["Person"], "date": "2026-12-17"}
+{"id": "person:ahmed-trabelsi", "type": "Person", "name": "AHMED TRABELSI", "labels": ["Person"], "date": "2026-12-17"}
+{"id": "person:alya-hamila", "type": "Person", "name": "Alya Hamila", "labels": ["Person"], "date": "2026-12-17"}
+{"id": "person:eya-hamila", "type": "Person", "name": "Eya Hamila", "labels": ["Person"], "date": "2026-12-17"}
+{"id": "person:firas-becha", "type": "Person", "name": "FIRAS BECHA", "labels": ["Person"], "date": "2026-12-17"}
+{"id": "person:habib-bouaziz", "type": "Person", "name": "Habib Bouaziz", "labels": ["Person"], "date": "2026-12-17"}
+{"id": "person:haifa-laaribi", "type": "Person", "name": "HAIFA LAARIBI", "labels": ["Person"], "date": "2026-12-17"}
+{"id": "person:hedi-sellami", "type": "Person", "name": "Hédi Sellami", "labels": ["Person"], "date": "2026-12-17"}
+{"id": "person:issa-hidoussi", "type": "Person", "name": "Issa Hidoussi", "labels": ["Person"], "date": "2026-12-17"}
+{"id": "person:khaled-sellami", "type": "Person", "name": "Khaled Sellami", "labels": ["Person"], "date": "2026-12-17"}
+{"id": "person:lotfi-abdennadher", "type": "Person", "name": "Lotfi Abdennadher", "labels": ["Person"], "date": "2026-12-17"}
+{"id": "person:michel-beraudo", "type": "Person", "name": "Michel Beraudo", "labels": ["Person"], "date": "2026-12-17"}
+{"id": "person:mohamed-hedi-ben-ayed", "type": "Person", "name": "Mohamed Hedi Ben Ayed", "labels": ["Person"], "date": "2026-12-17"}
+{"id": "person:mohamed-ilyes-haider", "type": "Person", "name": "Mohamed Ilyes Haider", "labels": ["Person"], "date": "2026-12-17"}
+{"id": "person:mohamed-rekik", "type": "Person", "name": "Mohamed Rekik", "labels": ["Person"], "date": "2026-12-17"}
+{"id": "person:mohamed-sadok-mzabi", "type": "Person", "name": "Mohamed Sadok MZABI", "labels": ["Person"], "date": "2026-12-17"}
+{"id": "person:moncef-mzabi", "type": "Person", "name": "Moncef Mzabi", "labels": ["Person"], "date": "2026-12-17"}
+{"id": "person:moncef-sellami", "type": "Person", "name": "Moncef Sellami", "labels": ["Person"], "date": "2026-12-17"}
+{"id": "person:mourad-ghazy", "type": "Person", "name": "Mourad Ghazy", "labels": ["Person"], "date": "2026-12-17"}
+{"id": "person:mzoughi-mzabi", "type": "Person", "name": "Mzoughi Mzabi", "labels": ["Person"], "date": "2026-12-17"}
+{"id": "person:nessim-rejeb", "type": "Person", "name": "Nessim Rejeb", "labels": ["Person"], "date": "2026-12-17"}
+{"id": "person:ridha-charfeddine", "type": "Person", "name": "Ridha Charfeddine", "labels": ["Person"], "date": "2026-12-17"}
+{"id": "person:sami-ben-ahmed", "type": "Person", "name": "Sami Ben Ahmed", "labels": ["Person"], "aliases": ["SamiBen Ahmed"], "note": "name missing a space on ilboursa", "date": "2026-12-17"}
+{"id": "person:slim-sellami", "type": "Person", "name": "Slim Sellami", "labels": ["Person"], "date": "2026-12-17"}
+{"id": "person:souheil-kallel", "type": "Person", "name": "Souheil Kallel", "labels": ["Person"], "date": "2026-12-17"}
+{"id": "person:taher-bayahi", "type": "Person", "name": "Taher BAYAHI", "labels": ["Person"], "date": "2026-12-17"}
+{"id": "person:taieb-bayahi", "type": "Person", "name": "Taieb BAYAHI", "labels": ["Person"], "date": "2026-12-17"}
+{"id": "person:taoufik-ben-khemis", "type": "Person", "name": "Taoufik BEN KHEMIS", "labels": ["Person"], "date": "2026-12-17"}
+{"id": "person:walid-loukil", "type": "Person", "name": "Walid Loukil", "labels": ["Person"], "date": "2026-12-17"}
+{"id": "person:yassine-hamila", "type": "Person", "name": "Yassine Hamila", "labels": ["Person"], "date": "2026-12-17"}
