@@ -58,7 +58,18 @@ This builds on `docs/plan-data-rebuild.md` (2026-10-17), which remains the recor
     - a build takes about 30 s.
   - **Neo4j:** the write path is verified in CI against a real `neo4j:5.16` service.
   - **Daily run:** `make daily` now runs the build.
-  - **Still open:** decide the 163 `needs_review` holders with `python -m backend.kg.review` (export, edit, apply), then merge the branch.
+  - **Still open:** decide the 163 `needs_review` holders with `python -m backend.kg.review` (export, edit, apply). This is data curation; it doesn't block merging the code.
+- **2026-12-17, catch-up crawl stopped at the owner's request.** The corpus is 4,920 clean articles:
+
+  | Source | Articles | Coverage |
+  |---|---|---|
+  | businessnews | 2,135 | Aug 17 → Nov 24, no gaps; 205 paywalled articles skipped |
+  | webmanagercenter | 2,067 | Aug 17 → Dec 16; 2 Sundays empty |
+  | ilboursa | 718 | Aug 17 → Dec 16; mostly weekends missing |
+
+  - Plus two ilboursa company snapshots (October and December).
+  - The build links 1,931 articles (2,971 `MENTIONS`, 558 `ABOUT`).
+  - businessnews Nov 25 → Dec 16 is missing. The crawl's checkpoint is kept, so `scraper/.venv/bin/python scraper/businessnews.py --days 90` resumes it.
 
 ## 0. Security incident (July 2026), resolved in Phase 0
 
