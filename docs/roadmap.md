@@ -58,7 +58,16 @@ This builds on `docs/plan-data-rebuild.md` (2026-10-17), which remains the recor
     - a build takes about 30 s.
   - **Neo4j:** the write path is verified in CI against a real `neo4j:5.16` service.
   - **Daily run:** `make daily` now runs the build.
-  - **Still open:** decide the 163 `needs_review` holders with `python -m backend.kg.review` (export, edit, apply). This is data curation; it doesn't block merging the code.
+  - **Done (2026-12-17):** all 163 `needs_review` holders decided (`backend/registry/curated/`).
+    - 140 accepted as guessed.
+    - 20 corrected:
+      - insurers and banks that were typed as plain companies;
+      - three institutions;
+      - one "group" that is a state company;
+      - one fixed name.
+    - 2 mapped to existing entities. Tunisie Leasing → TLS, which makes TLS a 36.51% holder of TINV.
+    - 1 rejected: the Casablanca free float.
+    - The build has 0 open review items, so Phase 2's exit criteria are met.
 - **2026-12-17, catch-up crawl stopped at the owner's request.** The corpus is 4,920 clean articles:
 
   | Source | Articles | Coverage |
