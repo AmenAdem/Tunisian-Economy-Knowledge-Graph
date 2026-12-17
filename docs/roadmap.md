@@ -22,6 +22,30 @@ This builds on `docs/plan-data-rebuild.md` (2026-10-17), which remains the recor
   5. Compute ownership chains and board networks (5).
   6. Serve them through a v2 API and frontend (6).
 
+## Resume here (checkpoint 2026-12-17)
+
+- **Code:**
+  - `main` has Phases 0–1 (PR #1).
+  - Phase 2 (claims ledger) is complete on `feat/claims-ledger`: pushed, waiting to be merged into `main` through a PR. The CI result for its last push (`8e784d9`) was not checked; every earlier push of the branch passed all four jobs.
+- **Owner actions still open:**
+  1. merge that PR;
+  2. protect `main` (PR plus the `guard`, `backend`, `scraper` and `graph` checks);
+  3. ask GitHub Support to purge `3e06fe3`;
+  4. rotate credentials;
+  5. copy `backups/2026-12-16/` off the machine;
+  6. decide whether to install the daily launchd job (`ops/README.md`).
+- **Data on disk (gitignored):**
+  - 4,920 clean articles and two ilboursa company snapshots;
+  - `data/kg.db` built;
+  - all 163 `needs_review` holders decided.
+  - businessnews Nov 25 → Dec 16 is missing. The paused crawl resumes with `scraper/.venv/bin/python scraper/businessnews.py --days 90`.
+- **Phase 1 leftovers:**
+  - re-run `scrape-auditor` on businessnews and ilboursa: the cleaner fixes are merged but not re-audited;
+  - turn on the daily schedule.
+- **Next:**
+  - **Phase 3**, official sources in the order of decision D3: CMF → BVMT → GLEIF → Wikidata → RNE. Start with a `site-scout` profile per source.
+  - **Phase 4** can run alongside: label the gold set, then a bake-off between OpenRouter and Ollama.
+
 ## Progress log
 
 - **2026-12-16, Phase 0 (security and commits):**
@@ -58,7 +82,27 @@ This builds on `docs/plan-data-rebuild.md` (2026-10-17), which remains the recor
     - a build takes about 30 s.
   - **Neo4j:** the write path is verified in CI against a real `neo4j:5.16` service.
   - **Daily run:** `make daily` now runs the build.
-  - **Still open:** decide the 163 `needs_review` holders with `python -m backend.kg.review` (export, edit, apply), then merge the branch.
+  - **Done (2026-12-17):** all 163 `needs_review` holders decided (`backend/registry/curated/`).
+    - 140 accepted as guessed.
+    - 20 corrected:
+      - insurers and banks that were typed as plain companies;
+      - three institutions;
+      - one "group" that is a state company;
+      - one fixed name.
+    - 2 mapped to existing entities. Tunisie Leasing → TLS, which makes TLS a 36.51% holder of TINV.
+    - 1 rejected: the Casablanca free float.
+    - The build has 0 open review items, so Phase 2's exit criteria are met.
+- **2026-12-17, catch-up crawl stopped at the owner's request.** The corpus is 4,920 clean articles:
+
+  | Source | Articles | Coverage |
+  |---|---|---|
+  | businessnews | 2,135 | Aug 17 → Nov 24, no gaps; 205 paywalled articles skipped |
+  | webmanagercenter | 2,067 | Aug 17 → Dec 16; 2 Sundays empty |
+  | ilboursa | 718 | Aug 17 → Dec 16; mostly weekends missing |
+
+  - Plus two ilboursa company snapshots (October and December).
+  - The build links 1,931 articles (2,971 `MENTIONS`, 558 `ABOUT`).
+  - businessnews Nov 25 → Dec 16 is missing. The crawl's checkpoint is kept, so `scraper/.venv/bin/python scraper/businessnews.py --days 90` resumes it.
 
 ## 0. Security incident (July 2026), resolved in Phase 0
 
