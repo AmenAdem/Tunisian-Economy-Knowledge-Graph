@@ -22,6 +22,30 @@ This builds on `docs/plan-data-rebuild.md` (2026-10-17), which remains the recor
   5. Compute ownership chains and board networks (5).
   6. Serve them through a v2 API and frontend (6).
 
+## Resume here (checkpoint 2026-12-17)
+
+- **Code:**
+  - `main` has Phases 0–1 (PR #1).
+  - Phase 2 (claims ledger) is complete on `feat/claims-ledger`: pushed, waiting to be merged into `main` through a PR. The CI result for its last push (`8e784d9`) was not checked; every earlier push of the branch passed all four jobs.
+- **Owner actions still open:**
+  1. merge that PR;
+  2. protect `main` (PR plus the `guard`, `backend`, `scraper` and `graph` checks);
+  3. ask GitHub Support to purge `3e06fe3`;
+  4. rotate credentials;
+  5. copy `backups/2026-12-16/` off the machine;
+  6. decide whether to install the daily launchd job (`ops/README.md`).
+- **Data on disk (gitignored):**
+  - 4,920 clean articles and two ilboursa company snapshots;
+  - `data/kg.db` built;
+  - all 163 `needs_review` holders decided.
+  - businessnews Nov 25 → Dec 16 is missing. The paused crawl resumes with `scraper/.venv/bin/python scraper/businessnews.py --days 90`.
+- **Phase 1 leftovers:**
+  - re-run `scrape-auditor` on businessnews and ilboursa: the cleaner fixes are merged but not re-audited;
+  - turn on the daily schedule.
+- **Next:**
+  - **Phase 3**, official sources in the order of decision D3: CMF → BVMT → GLEIF → Wikidata → RNE. Start with a `site-scout` profile per source.
+  - **Phase 4** can run alongside: label the gold set, then a bake-off between OpenRouter and Ollama.
+
 ## Progress log
 
 - **2026-12-16, Phase 0 (security and commits):**
